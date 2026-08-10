@@ -13,7 +13,7 @@ import { buildGlobalContext } from "@/lib/ai/context";
 import { getGlobalSkills } from "@/lib/global-skill-store";
 import { MentionInput, type MentionItem } from "@/components/ai/MentionInput";
 import { AddQuoteDialog } from "@/components/quotations/AddQuoteDialog";
-import { Sparkles, Send, Copy, CornerDownLeft, Replace, X, RefreshCw, AlertCircle, Settings, ChevronDown, ChevronRight, Check, Quote, FileText } from "lucide-react";
+import { Sparkles, Send, Copy, CornerDownLeft, Replace, X, RefreshCw, AlertCircle, Settings, ChevronDown, ChevronRight, ChevronLeft, Check, Quote, FileText } from "lucide-react";
 
 interface ModelOption {
   provider: string;
@@ -30,6 +30,8 @@ export function AiAssistant({ editor }: { editor: Editor | null }) {
   const currentCategory = useEditorStore((s) => s.category); // 当前公文类型
   const docId = useEditorStore((s) => s.docId); // 当前文档 id（用于金句来源）
   const docTitle = useEditorStore((s) => s.title); // 当前文档标题
+  const showAi = useEditorStore((s) => s.showAi); // 桌面端 AI 面板是否展开（持久化）
+  const setShowAi = useEditorStore((s) => s.setShowAi);
   const [showQuoteDlg, setShowQuoteDlg] = useState(false);
   const [quoteText, setQuoteText] = useState("");
 
@@ -345,8 +347,11 @@ export function AiAssistant({ editor }: { editor: Editor | null }) {
   const latestAssistant =
     streamingText || (messages[messages.length - 1]?.role === "assistant" ? messages[messages.length - 1]?.content : "");
 
+  const open = mobileOpen || showAi;
+
   return (
     <>
+      {open ? (
       <div className={panelClass}>
       {/* 头部 */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
@@ -359,6 +364,11 @@ export function AiAssistant({ editor }: { editor: Editor | null }) {
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           )}
+          {/* 桌面端：收起 AI 面板 */}
+          <button onClick={() => setShowAi(false)} title="收起" className="hidden md:inline-flex text-gray-400 hover:text-gray-600">
+            <ChevronRight className="w-4 h-4" />
+          </button>
+          {/* 移动端：收起 AI 浮层 */}
           <button onClick={() => setMobileOpen(false)} title="收起" className="md:hidden text-gray-400 hover:text-gray-600">
             <X className="w-4 h-4" />
           </button>
@@ -583,6 +593,19 @@ export function AiAssistant({ editor }: { editor: Editor | null }) {
 
       {/* 气泡菜单已移至面板之外作为全局浮层，避免被面板的 hidden 影响（见文件末尾） */}
     </div>
+      ) : (
+      <>
+        {/* 桌面端收起态：右侧细窄展开栏 */}
+        <button
+          onClick={() => setShowAi(true)}
+          title="展开 AI 公文助手"
+          className="hidden md:flex md:flex-col md:items-center md:justify-center md:gap-2 md:w-12 md:flex-shrink-0 md:border-l md:border-gray-200 md:bg-white md:hover:bg-red-50/40 md:text-gray-400 md:hover:text-red-500 transition-colors"
+        >
+          <Sparkles className="w-5 h-5" />
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+      </>
+      )}
 
       {/* 选中文字浮出操作条（全局浮层，移动端/桌面端共用，不受面板 hidden 影响） */}
       {selectedText && selectionRect && (

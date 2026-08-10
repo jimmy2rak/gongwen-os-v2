@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth.store";
 import { proxyImageUrl } from "@/lib/image-proxy";
+import { useMenuVisibility } from "@/lib/menu-visibility";
 
 // 构建时自动注入的版本号（见 scripts/gen-version.mjs）
 import { APP_VERSION } from "../../lib/version";
@@ -31,17 +32,17 @@ import { APP_VERSION } from "../../lib/version";
 // 项目仓库地址（GitHub 猫图标 / 分支版本号点击跳转）
 const REPO_URL = "https://github.com/jimmy2rak/gongwen-os-v2";
 
-// 导航菜单项定义
+// 导航菜单项定义（id 与 href 一致，作为菜单可见性的稳定标识）
 const navItems = [
-  { href: "/home", label: "首页", icon: Home },
-  { href: "/", label: "公文编辑器", icon: PenSquare },
-  { href: "/documents", label: "文档管理", icon: FileText },
-  { href: "/knowledge", label: "公文知识库", icon: Library },
-  { href: "/templates", label: "模板管理", icon: LayoutTemplate },
-  { href: "/hotspots", label: "热点推送", icon: Newspaper },
-  { href: "/quick-draft", label: "一键初稿", icon: Wand2 },
-  { href: "/trash", label: "回收站", icon: Trash2 },
-  { href: "/settings", label: "系统设置", icon: Settings },
+  { id: "/home", href: "/home", label: "首页", icon: Home },
+  { id: "/", href: "/", label: "公文编辑器", icon: PenSquare },
+  { id: "/documents", href: "/documents", label: "文档管理", icon: FileText },
+  { id: "/knowledge", href: "/knowledge", label: "公文知识库", icon: Library },
+  { id: "/templates", href: "/templates", label: "模板管理", icon: LayoutTemplate },
+  { id: "/hotspots", href: "/hotspots", label: "热点推送", icon: Newspaper },
+  { id: "/quick-draft", href: "/quick-draft", label: "一键初稿", icon: Wand2 },
+  { id: "/trash", href: "/trash", label: "回收站", icon: Trash2 },
+  { id: "/settings", href: "/settings", label: "系统设置", icon: Settings },
 ];
 
 function UserAvatar({ src, name, email }: { src?: string | null; name?: string | null; email?: string | null }) {
@@ -72,6 +73,13 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
   const { user, logout } = useAuthStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // 菜单可见性：加载配置并据此过滤侧边栏
+  const visibleIds = useMenuVisibility((s) => s.visibleIds);
+  const loadMenuVisibility = useMenuVisibility((s) => s.load);
+  useEffect(() => {
+    loadMenuVisibility();
+  }, [loadMenuVisibility]);
 
   // 点击外部关闭下拉
   useEffect(() => {
@@ -144,7 +152,9 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
 
       {/* 导航菜单 */}
       <nav className="flex-1 py-3 px-2 space-y-1">
-        {navItems.map((item) => {
+        {navItems
+          .filter((item) => !visibleIds || visibleIds.includes(item.id))
+          .map((item) => {
           const isActive =
             pathname === item.href ||
             (item.href !== "/" && pathname?.startsWith(item.href));

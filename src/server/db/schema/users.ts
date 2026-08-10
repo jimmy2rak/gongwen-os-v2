@@ -21,6 +21,7 @@ export const userPreference = sqliteTable("user_preference", {
   id: text("id").primaryKey(),                           // "up" + nanoid(12)
   userId: text("user_id").notNull().unique(),            // 关联 users.id
   quickEntries: text("quick_entries"),                   // JSON 字符串：可见快捷入口 id 的有序数组
+  menuVisibility: text("menu_visibility"),               // JSON 字符串：可见侧边栏菜单 id 数组（按账号独立设置）
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
 
