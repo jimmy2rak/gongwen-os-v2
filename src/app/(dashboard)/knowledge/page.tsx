@@ -16,6 +16,7 @@ import { CustomDialog } from "@/components/ui/CustomDialog";
 import { AddQuoteDialog } from "@/components/quotations/AddQuoteDialog";
 import { QuoteLibrary } from "@/components/quotations/QuoteLibrary";
 import { useQuotations } from "@/lib/quotations/use-quotations";
+import { useQuoteCategories } from "@/lib/quotations/use-categories";
 import { useQuotationStore } from "@/stores/quotation.store";
 import Link from "next/link";
 import {
@@ -63,6 +64,8 @@ export default function KnowledgePage() {
 
   // 金句（全部）
   const { quotes, loading: quotesLoading, deleteQuote, setQuoteCategory, applyCategories, load: reloadQuotes } = useQuotations();
+  // 分类控制器（金句库与添加金句弹窗共享，保证新建分类立即刷新 tab）
+  const quoteCats = useQuoteCategories();
 
   const showToast = (type: "success" | "error", msg: string) => {
     setToast({ type, msg });
@@ -357,6 +360,7 @@ export default function KnowledgePage() {
             onApplyCategories={applyCategories}
             onReloadQuotes={reloadQuotes}
             showToast={showToast}
+            catCtrl={quoteCats}
           />
         )}
 
@@ -425,6 +429,7 @@ export default function KnowledgePage() {
         sourceType="manual"
         sourceId=""
         sourceTitle=""
+        catCtrl={quoteCats}
       />
 
       {/* 驳回审阅确认弹窗 */}

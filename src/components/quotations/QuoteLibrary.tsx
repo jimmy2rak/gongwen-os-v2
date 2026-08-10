@@ -17,6 +17,8 @@ import {
 import type { Quote } from "@/lib/quotations/types";
 import { useQuoteCategories, categoryColor } from "@/lib/quotations/use-categories";
 
+type CatCtrl = ReturnType<typeof useQuoteCategories>;
+
 interface Props {
   quotes: Quote[];
   loading: boolean;
@@ -26,6 +28,8 @@ interface Props {
   onApplyCategories: (items: { id: string; categories: string[] }[]) => Promise<any>;
   onReloadQuotes: () => void;
   showToast: (type: "success" | "error", msg: string) => void;
+  /** 共享分类控制器：与添加金句弹窗复用同一实例，保证新建分类后 tab 立即刷新 */
+  catCtrl?: CatCtrl;
 }
 
 interface Suggestion {
@@ -39,9 +43,11 @@ interface Suggestion {
 const NO_SOURCE_KEY = "__manual__";
 
 export function QuoteLibrary({
-  quotes, loading, onDelete, onLocate, onSetCategory, onApplyCategories, onReloadQuotes, showToast,
+  quotes, loading, onDelete, onLocate, onSetCategory, onApplyCategories, onReloadQuotes, showToast, catCtrl,
 }: Props) {
-  const { categories, addCategory, deleteCategory, load: reloadCats } = useQuoteCategories();
+  const internalCtrl = useQuoteCategories();
+  const ctrl = catCtrl || internalCtrl;
+  const { categories, addCategory, deleteCategory, load: reloadCats } = ctrl;
   const [activeCat, setActiveCat] = useState<string>(""); // "" = 全部
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({}); // 默认全展开，仅记录被折叠的
   const [editingId, setEditingId] = useState<string | null>(null); // 正在就地改分类的金句
