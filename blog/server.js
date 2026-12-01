@@ -632,6 +632,10 @@ async function handle(req, res) {
   }
 
   // pages
+  if (pathname === '/login' && method === 'POST') {
+    await handleLoginSubmit(req, res, url, user);
+    return;
+  }
   if (method === 'GET' || method === 'HEAD') {
     if (pathname === '/') {
       handleHome(req, res, url, user);
@@ -642,12 +646,8 @@ async function handle(req, res) {
       handlePost(req, res, url, user, postMatch[1]);
       return;
     }
-    if (pathname === '/login' && method === 'GET') {
+    if (pathname === '/login') {
       handleLoginPage(req, res, url, user);
-      return;
-    }
-    if (pathname === '/login' && method === 'POST') {
-      await handleLoginSubmit(req, res, url, user);
       return;
     }
     if (pathname === '/admin' || pathname.startsWith('/admin/')) {
