@@ -1,8 +1,6 @@
 // ─── POST /api/export — 文档导出 ─────────────────
 // 接受 TipTap HTML 内容，返回 docx 文件
-// 行距规则（固定磅值，EXACT）：
-//   除红头(.red-header-text)外，所有元素（题/docTitle、h1~h4、正文）统一 28pt 固定行距，段前段后 0
-//   红头保持编辑器原行距（不参与本规则，按原样导出）
+// 简易沿用正文 28 磅、标题 32 磅。正式模式使用 22 行版心，版头和版记由 officialSection 生成。
 // 标题字体映射：
 //   div[data-type="doc-title"] → 方正小标宋简体 22pt 居中（题）
 //   h1 → 黑体 16pt 一级标题
@@ -11,6 +9,8 @@
 //   h4 → 仿宋_GB2312 16pt 四级标题
 // 页边距（GB/T 9704-2012）：上 3.7cm、下 3.5cm、左 2.8cm、右 2.6cm
 
+import { officialLayout } from "@/lib/official-layout";
+import { officialSection } from "@/lib/official-word";
 import { NextRequest, NextResponse } from "next/server";
 import {
   Document, Packer, Paragraph, TextRun, AlignmentType,
@@ -150,8 +150,9 @@ function parseInlineToTextRuns(html: string, baseFont: string = "仿宋_GB2312",
 
 // ─── HTML → docx 段落解析 ──────────────────────
 // 使用完整标签匹配（<h1>...</h1>、<p>...</p>），避免拆分标签时截断内部属性值
-function htmlToDocxParagraphs(rawHtml: string): Paragraph[] {
+function htmlToDocxParagraphs(rawHtml: string, formal = false, addressed = false): Paragraph[] {
   const paragraphs: Paragraph[] = [];
+  const paragraphSpacing = formal ? { line: 580, lineRule: LineRuleType.EXACT, before: 0, after: 0 } : bodyLineSpacing;
   if (!rawHtml) return paragraphs;
 
   // 预处理：压缩连续空白/换行，消除换行打断正则分组捕获的问题
@@ -164,25 +165,21 @@ function htmlToDocxParagraphs(rawHtml: string): Paragraph[] {
   // 匹配完整块级元素：<tag ...>content</tag>
   const blockPattern = /<(p|h[1-4]|div|li|blockquote)(\s[^>]*)?>([\s\S]*?)<\/\1>/gi;
   let blockMatch;
-  let matchCount = 0;
 
   while ((blockMatch = blockPattern.exec(html)) !== null) {
     const tagName = blockMatch[1].toLowerCase();
     const innerHtml = blockMatch[3].trim();
-    matchCount++;
-    console.log(`[Export] 块${matchCount}: <${tagName}> 内容="${innerHtml.replace(/<[^>]+>/g, "").slice(0, 50)}"`);
 
-    if (!innerHtml) { console.log(`[Export] 跳过空内容: <${tagName}>`); continue; }
+    if (!innerHtml) continue;
 
     // 提取纯文本 + 高亮 run
-    const runs = parseInlineToTextRuns(innerHtml);
-    if (runs.length === 0) { console.log(`[Export] 无文本run: <${tagName}>`); continue; }
+    const runs = parseInlineToTextRuns(formal ? innerHtml.replace(/<(?!\/?(?:mark|span)\b)[^>]*>/gi, "") : innerHtml);
+    if (runs.length === 0) continue;
 
     // ── 公文标题（题）── div[data-type="doc-title"] 或含 data-type="doc-title" 属性 ──
     const isDocTitle = tagName === "div" && blockMatch[2]?.includes("doc-title");
     if (isDocTitle) {
       const plainText = innerHtml.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
-      console.log(`[Export] → 题(doc-title): 文本="${plainText.slice(0, 40)}"`);
       if (plainText) {
         paragraphs.push(new Paragraph({
           children: makeScriptRuns(plainText, "方正小标宋简体", { bold: true, size: 44 }),
@@ -192,67 +189,60 @@ function htmlToDocxParagraphs(rawHtml: string): Paragraph[] {
       }
     } else if (tagName === "h1") {
       const plainText = innerHtml.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
-      console.log(`[Export] → H1(黑体): 文本="${plainText.slice(0, 40)}"`);
       if (plainText) {
         paragraphs.push(new Paragraph({
           children: makeScriptRuns(plainText, "黑体", { size: 32 }),
-          spacing: bodyLineSpacing,
+          spacing: paragraphSpacing,
           indent: firstLineChars2,
         }));
       }
     } else if (tagName === "h2") {
       const plainText = innerHtml.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
-      console.log(`[Export] → H2(楷体_GB2312): 文本="${plainText.slice(0, 40)}"`);
       if (plainText) {
         paragraphs.push(new Paragraph({
           children: makeScriptRuns(plainText, "楷体_GB2312", { size: 32 }),
-          spacing: bodyLineSpacing,
+          spacing: paragraphSpacing,
           indent: firstLineChars2,
         }));
       }
     } else if (tagName === "h3") {
       const plainText = innerHtml.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
-      console.log(`[Export] → H3(仿宋): 文本="${plainText.slice(0, 40)}"`);
       if (plainText) {
         paragraphs.push(new Paragraph({
           children: makeScriptRuns(plainText, "仿宋_GB2312", { bold: true, size: 32 }),
-          spacing: bodyLineSpacing,
+          spacing: paragraphSpacing,
           indent: firstLineChars2,
         }));
       }
     } else if (tagName === "h4") {
-      console.log(`[Export] → H4(仿宋): 四级标题样式`);
       paragraphs.push(new Paragraph({
         children: runs,
-        spacing: bodyLineSpacing,
+        spacing: paragraphSpacing,
         indent: firstLineChars2,
       }));
     } else if (tagName === "blockquote") {
-      console.log(`[Export] → blockquote: 左缩进，不首行缩进`);
       paragraphs.push(new Paragraph({
         children: runs,
-        spacing: bodyLineSpacing,
+        spacing: paragraphSpacing,
         indent: quoteLeftIndent,
       }));
     } else if (tagName === "li") {
-      console.log(`[Export] → li: 列表左缩进，不首行缩进`);
       paragraphs.push(new Paragraph({
         children: runs,
-        spacing: bodyLineSpacing,
+        spacing: paragraphSpacing,
         indent: listLeftIndent,
       }));
     } else {
       // p / div — 正文：首行缩进 2 字符，两端对齐
       paragraphs.push(new Paragraph({
         children: runs,
-        spacing: bodyLineSpacing,
-        indent: firstLineChars2,
+        spacing: paragraphSpacing,
+        indent: addressed && !paragraphs.length ? undefined : firstLineChars2,
         alignment: AlignmentType.JUSTIFIED,
       }));
     }
   }
 
-  console.log(`[Export] 总计块级匹配: ${matchCount}, 生成段落: ${paragraphs.length}`);
   return paragraphs;
 }
 
@@ -276,6 +266,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const layout = officialLayout(body.docMode, body.meta, title, content || "");
+    if (body.docMode === "official" && !layout?.header) {
+      return NextResponse.json({ success: false, error: { message: "请填写红头或发文机关" } }, { status: 400 });
+    }
     const children: Paragraph[] = [];
 
     // 若 content 中没有公文标题，则把 title 包装成 doc-title 前置；避免 title 与 content 重复渲染
@@ -287,12 +281,14 @@ export async function POST(req: NextRequest) {
     }
 
     // 正文段落
-    const bodyParagraphs = htmlToDocxParagraphs(normalizedContent);
+    const bodyParagraphs = htmlToDocxParagraphs(layout?.body ?? normalizedContent, !!layout, !!layout?.salutation && !layout.replaceOpening);
     children.push(...bodyParagraphs);
 
     const doc = new Document({
       title: title || "公文",
-      sections: [{
+      styles: layout ? { default: { document: { run: { font: "仿宋_GB2312", size: 32 } } } } : undefined,
+      evenAndOddHeaderAndFooters: layout ? true : undefined,
+      sections: layout ? [officialSection(layout, children)] : [{
         properties: {
           page: {
             margin: {

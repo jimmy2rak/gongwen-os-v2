@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, ExternalLink, Copy, Check, Loader2, FileEdit, Replace } from "lucide-react";
+import { Save, ExternalLink, Copy, Check, Loader2, FileEdit, Replace } from "@/components/ui/icons";
 import { createDocFromText } from "@/lib/doc-create";
 import { addTask, type TaskKind } from "@/lib/task-store";
 
@@ -83,7 +83,7 @@ export function GenActions({
       <button
         onClick={handleAppend}
         disabled={!canUse}
-        className="flex items-center gap-1 px-3 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/90 disabled:opacity-40"
+        className="flex items-center gap-1 px-3 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/90 disabled:opacity-40"
         title="将生成内容追加到当前编辑器文档尾部"
       >
         <FileEdit className="w-3.5 h-3.5" />追加到编辑器
@@ -91,7 +91,7 @@ export function GenActions({
       <button
         onClick={handleReplace}
         disabled={!canUse}
-        className="flex items-center gap-1 px-3 py-1.5 text-xs border border-[#163f3a]/30 text-[#163f3a] rounded-lg hover:bg-[#163f3a]/5 disabled:opacity-40"
+        className="flex items-center gap-1 px-3 py-1.5 text-xs border border-seal/30 text-seal rounded-lg hover:bg-seal/5 disabled:opacity-40"
         title="用生成内容替换编辑器全文"
       >
         <Replace className="w-3.5 h-3.5" />替换全文

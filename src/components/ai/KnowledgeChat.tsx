@@ -5,7 +5,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { X, Sparkles, Send, CornerDownLeft, Copy, Loader2, MessageSquare, Settings, FileText } from "lucide-react";
+import { X, Sparkles, Send, CornerDownLeft, Copy, Loader2, MessageSquare, Settings, FileText } from "@/components/ui/icons";
 import { MentionInput, type MentionItem } from "@/components/ai/MentionInput";
 import { getGlobalSkills } from "@/lib/global-skill-store";
 import type { ChatMessage } from "@/server/lib/ai/prompts";
@@ -241,7 +241,7 @@ export function KnowledgeChat({ open, onClose }: { open: boolean; onClose: () =>
         {(selectedArticleIds.size > 0 || selectedSkillIds.size > 0) && (
           <div className="px-3 py-2 border-b border-gray-100 bg-gray-50/60 flex flex-wrap gap-1.5">
             {[...selectedArticleIds].map((id) => (
-              <span key={id} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-full bg-[#163f3a]/10 text-[#163f3a]">
+              <span key={id} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-full bg-seal/10 text-seal">
                 <FileText className="w-3 h-3" />
                 {articleTitles[id] || "文章"}
                 <button onClick={() => { setSelectedArticleIds((p) => { const n = new Set(p); n.delete(id); return n; }); }} className="hover:text-red-600"><X className="w-2.5 h-2.5" /></button>
@@ -259,7 +259,7 @@ export function KnowledgeChat({ open, onClose }: { open: boolean; onClose: () =>
         <div ref={scrollRef} className="flex-1 overflow-auto px-3 py-3 space-y-3">
           {messages.length === 0 && !streaming && (
             <div className="text-[11px] text-gray-400 leading-relaxed mt-4">
-              可输入 <span className="text-[#163f3a]">@</span> 选择要问的文章，<span className="text-red-500">/</span> 选择要应用的写作技能。
+              可输入 <span className="text-seal">@</span> 选择要问的文章，<span className="text-red-500">/</span> 选择要应用的写作技能。
               <br />例如：「@某公文 帮我总结其核心观点，按 /总结要点 的风格输出」。
             </div>
           )}

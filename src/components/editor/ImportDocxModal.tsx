@@ -5,7 +5,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileText, Upload, X, Loader2, AlertCircle, CheckCircle2, FileCheck2 } from "lucide-react";
+import { FileText, Upload, X, Loader2, AlertCircle, CheckCircle2, FileCheck2 } from "@/components/ui/icons";
 import { DOCUMENT_CATEGORIES, getCategoryColor } from "@/types";
 import { parseDocxFile } from "@/lib/docx";
 
@@ -82,7 +82,7 @@ export function ImportDocxModal({ open, onClose, onConfirm, forceReview, submitL
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-800 flex items-center gap-1.5">
-            <FileText className="w-4 h-4 text-[#163f3a]" /> 导入 Word 文档（.docx）
+            <FileText className="w-4 h-4 text-seal" /> 导入 Word 文档（.docx）
           </h3>
           <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded">
             <X className="w-4 h-4" />
@@ -90,10 +90,10 @@ export function ImportDocxModal({ open, onClose, onConfirm, forceReview, submitL
         </div>
 
         {/* 选择文件 */}
-        <label className="flex items-center gap-3 p-4 border-2 border-dashed border-gray-200 rounded-xl cursor-pointer hover:border-[#163f3a]/40 transition-colors">
+        <label className="flex items-center gap-3 p-4 border-2 border-dashed border-gray-200 rounded-xl cursor-pointer hover:border-seal/40 transition-colors">
           <input ref={fileRef} type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="hidden" onChange={onFile} />
-          <div className="w-10 h-10 rounded-full bg-[#163f3a]/10 flex items-center justify-center flex-shrink-0">
-            {parsing ? <Loader2 className="w-5 h-5 text-[#163f3a] animate-spin" /> : <Upload className="w-5 h-5 text-[#163f3a]" />}
+          <div className="w-10 h-10 rounded-full bg-seal/10 flex items-center justify-center flex-shrink-0">
+            {parsing ? <Loader2 className="w-5 h-5 text-seal animate-spin" /> : <Upload className="w-5 h-5 text-seal" />}
           </div>
           <div className="min-w-0">
             <div className="text-sm font-medium text-gray-700">选择 .docx 文件</div>
@@ -140,7 +140,7 @@ export function ImportDocxModal({ open, onClose, onConfirm, forceReview, submitL
 
         {/* 强制审阅提示 */}
         {forceReview && (
-          <div className="mt-3 flex items-center gap-2 text-xs text-[#163f3a] bg-[#163f3a]/8 px-3 py-2 rounded-lg">
+          <div className="mt-3 flex items-center gap-2 text-xs text-seal bg-seal/8 px-3 py-2 rounded-lg">
             <CheckCircle2 className="w-3.5 h-3.5" />
             知识库仅收纳已审阅公文，导入后将自动标记为「已审阅」并进入知识库
           </div>

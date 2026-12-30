@@ -6,12 +6,16 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Download, ChevronDown, FileText, FileCode, File, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { Download, ChevronDown, FileText, FileCode, File, Loader2, CheckCircle, XCircle } from "@/components/ui/icons";
+import { officialLayout, escapeText, type MetaInput } from "@/lib/official-layout";
+import "./editor.css";
 import { addExportRecord } from "@/lib/export-history-store";
 
 export type ExportFormat = "docx" | "md" | "pdf";
 
 interface ExportMenuProps {
+  docMode?: string;
+  meta?: MetaInput;
   title: string;
   content: string;
   /** 按钮样式类名 */
@@ -22,7 +26,7 @@ interface ExportMenuProps {
   onResult?: (success: boolean, format: ExportFormat, message?: string) => void;
 }
 
-export function ExportMenu({ title, content, className = "", size = "md", onResult }: ExportMenuProps) {
+export function ExportMenu({ title, content, docMode = "simple", meta, className = "", size = "md", onResult }: ExportMenuProps) {
   const [open, setOpen] = useState(false);
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -75,8 +79,12 @@ export function ExportMenu({ title, content, className = "", size = "md", onResu
     }
 
     try {
+      const layout = officialLayout(docMode, meta, title, content);
+      if (layout && docMode === "official" && !layout.header) {
+        throw new Error("请在公文信息中填写红头或发文机关");
+      }
       if (format === "md") {
-        const md = `# ${title}\n\n${content.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ")}${reviewSuffix}`;
+        const md = layout ? new DOMParser().parseFromString(layout.html.replace(/<\/(div|p|h[1-4]|span)>/gi, "$&\n"), "text/html").body.textContent!.trim() + reviewSuffix : `# ${title}\n\n${content.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ")}${reviewSuffix}`;
         const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
         downloadBlob(blob, `${title}.md`);
         showToast("success", "Markdown 导出成功");
@@ -85,7 +93,9 @@ export function ExportMenu({ title, content, className = "", size = "md", onResu
       } else if (format === "pdf") {
         const printWin = window.open("", "_blank");
         if (!printWin) throw new Error("无法打开打印窗口");
-        printWin.document.write(`
+        if (layout) {
+          printOfficial(printWin, docMode, title, layout.html, reviewSuffix);
+        } else printWin.document.write(`
           <html><head><meta charset="utf-8"><title>${title}</title>
           <style>
             @page { size: A4; margin: 3.4cm 2.5cm 3.5cm 2.6cm; }
@@ -99,7 +109,8 @@ export function ExportMenu({ title, content, className = "", size = "md", onResu
           </style></head><body>${content}${reviewSuffix ? `<div class="review-section">${reviewSuffix.replace(/\n/g, "<br>")}</div>` : ""}</body></html>
         `);
         printWin.document.close();
-        setTimeout(() => { printWin.print(); }, 500);
+        if (layout) await printWin.document.fonts.ready.then(() => printWin.print());
+        else setTimeout(() => { printWin.print(); }, 500);
         showToast("success", "PDF 打印窗口已打开");
         addExportRecord({ docId, title, format });
         onResult?.(true, format);
@@ -108,7 +119,7 @@ export function ExportMenu({ title, content, className = "", size = "md", onResu
         const res = await fetch("/api/export", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, content, format: "docx" }),
+          body: JSON.stringify({ title, content, format: "docx", docMode, meta }),
         });
         if (!res.ok) throw new Error("导出接口返回错误");
         const blob = await res.blob();
@@ -176,7 +187,7 @@ export function ExportMenu({ title, content, className = "", size = "md", onResu
                 type="checkbox"
                 checked={includeReviews}
                 onChange={(e) => setIncludeReviews(e.target.checked)}
-                className="w-3.5 h-3.5 rounded border-gray-300 text-[#163f3a] focus:ring-[#163f3a]/30"
+                className="w-3.5 h-3.5 rounded border-gray-300 text-seal focus:ring-seal/30"
               />
               <span className="text-[11px] text-gray-500 group-hover:text-gray-700">包含审阅痕迹</span>
             </label>
@@ -197,4 +208,25 @@ export function ExportMenu({ title, content, className = "", size = "md", onResu
       )}
     </div>
   );
+}
+
+export function printOfficial(win: Window, mode: string, title: string, html: string, review = "") {
+  const doc = win.document;
+  doc.title = title;
+  for (const sheet of document.querySelectorAll('style,link[rel="stylesheet"]')) {
+    doc.head.appendChild(sheet.cloneNode(true));
+  }
+  const style = doc.createElement("style");
+  style.textContent = `
+    @page { size: A4; margin: 37mm 26mm 35mm 28mm }
+    html,body { background:white!important; color:black!important; height:auto!important; overflow:visible!important; margin:0; }
+    body .document-editor .document-page { padding:0!important; min-height:auto; box-shadow:none; }
+    .gw-letter { font-size:var(--letter-size); }
+  `;
+  doc.head.appendChild(style);
+  const page = doc.createElement("div");
+  page.className = mode === "official" ? "doc-mode-official" : "doc-mode-gb";
+  page.innerHTML = '<div class="document-editor"><div class="document-page"><div class="ProseMirror">' +
+    html + escapeText(review) + '</div></div></div>';
+  doc.body.appendChild(page);
 }

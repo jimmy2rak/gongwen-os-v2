@@ -5,7 +5,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { getGlobalSkills } from "@/lib/global-skill-store";
-import { Sparkles, ChevronDown, ChevronRight, Check } from "lucide-react";
+import { Sparkles, ChevronDown, ChevronRight, Check } from "@/components/ui/icons";
 
 interface DbSkill {
   id: string;

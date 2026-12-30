@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useAuthStore } from "@/stores/auth.store";
 import { proxyImageUrl } from "@/lib/image-proxy";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { User, Mail, Phone, KeyRound, Lock, CheckCircle, AlertTriangle, Image as ImageIcon, Crop } from "lucide-react";
+import { User, Mail, Phone, KeyRound, Lock, CheckCircle, AlertTriangle, Image as ImageIcon, Crop } from "@/components/ui/icons";
 import AvatarCropper from "@/components/settings/AvatarCropper";
 
 export default function AccountPage() {
@@ -91,12 +91,12 @@ export default function AccountPage() {
     }
   };
 
-  const inputClass = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#163f3a] focus:border-transparent";
+  const inputClass = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-seal focus:border-transparent";
   const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 
   return (
     <DashboardLayout title="账户资料">
-      <div className="max-w-2xl mx-auto">
+      <div className="ink-account max-w-2xl mx-auto">
         <div className="mb-5">
           <h3 className="text-base font-semibold text-gray-800">账户资料</h3>
           <p className="text-xs text-gray-400 mt-1">修改您的个人资料与登录密码，保存后立即生效</p>
@@ -145,7 +145,7 @@ export default function AccountPage() {
                 type="button"
                 onClick={() => { setCropSrc(avatar); setCropOpen(true); }}
                 disabled={!avatar.trim()}
-                className="flex items-center gap-1 px-3 py-2 text-xs text-[#163f3a] bg-white border border-[#163f3a]/30 rounded-lg hover:bg-[#163f3a]/5 disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                className="flex items-center gap-1 px-3 py-2 text-xs text-seal bg-white border border-seal/30 rounded-lg hover:bg-seal/5 disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
                 title="粘贴链接后框选头像范围"
               >
                 <Crop className="w-3.5 h-3.5" /> 框选裁剪
@@ -199,7 +199,7 @@ export default function AccountPage() {
           <button
             onClick={handleSave}
             disabled={loading}
-            className="px-6 py-2.5 bg-[#163f3a] hover:bg-[#0f2d2a] disabled:bg-gray-300 text-white text-sm font-medium rounded-lg transition-colors"
+            className="px-6 py-2.5 bg-seal hover:bg-seal-deep disabled:bg-gray-300 text-white text-sm font-medium rounded-lg transition-colors"
           >
             {loading ? "保存中..." : "保存修改"}
           </button>

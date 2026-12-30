@@ -7,7 +7,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, RotateCcw, Brain, RefreshCw } from "lucide-react";
+import { Save, RotateCcw, Brain, RefreshCw } from "@/components/ui/icons";
 import { CustomDialog } from "@/components/ui/CustomDialog";
 
 type Memory = {
@@ -138,7 +138,7 @@ export default function AiMemoryPanel() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-sm font-medium text-gray-800 flex items-center gap-1.5">
-            <Brain className="w-4 h-4 text-[#163f3a]" /> AI 记忆
+            <Brain className="w-4 h-4 text-seal" /> AI 记忆
           </h3>
           <p className="text-xs text-gray-400 mt-0.5">
             这些记忆会注入到所有 AI 生成（公文助手对话、一键初稿、一键大纲），下次生成自动结合你的习惯
@@ -146,11 +146,11 @@ export default function AiMemoryPanel() {
         </div>
         <div className="flex items-center gap-2">
           {savedTip && <span className="text-[11px] text-green-600">已保存</span>}
-          {extractTip && <span className="text-[11px] text-[#163f3a] max-w-[200px] truncate" title={extractTip}>{extractTip}</span>}
+          {extractTip && <span className="text-[11px] text-seal max-w-[200px] truncate" title={extractTip}>{extractTip}</span>}
           <button
             onClick={refresh}
             disabled={refreshing || saving}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-[#163f3a] bg-white border border-[#163f3a]/30 rounded-lg hover:bg-[#163f3a]/5 disabled:opacity-50"
+            className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-seal bg-white border border-seal/30 rounded-lg hover:bg-seal/5 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} /> {refreshing ? "生成中…" : "手动更新"}
           </button>

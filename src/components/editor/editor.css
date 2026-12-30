@@ -7,7 +7,6 @@
   --font-gb-fangsong: "仿宋_GB2312", "仿宋", "FangSong", "STFangsong", "Fangsong SC", "FangSong_GB2312", var(--font-noto-serif-sc), "Songti SC", "SimSun", "STSong", serif;
   --font-gb-kaiti: "楷体_GB2312", "楷体", "KaiTi", "KaiTi_GB2312", "STKaiti", "Kaiti SC", var(--font-noto-serif-sc), "Songti SC", "SimSun", serif;
   --font-gb-heiti: "黑体", "SimHei", "Heiti SC", "STHeiti", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
-  --font-gb-title: "方正小标宋简体", "FZXiaoBiaoSong-B05S", "XiaoBiaoSong", var(--font-noto-serif-sc), "Songti SC", "SimSun", serif;
 }
 
 /* ===== 内嵌公文字体（自托管于 /public/fonts/gov，跨平台一致，不依赖系统字体） =====
@@ -27,13 +26,7 @@
   font-weight: normal;
   font-style: normal;
 }
-@font-face {
-  font-family: "方正小标宋简体";
-  src: url("/fonts/gov/FZXiaoBiaoSong.ttf") format("truetype");
-  font-display: swap;
-  font-weight: normal;
-  font-style: normal;
-}
+
 
 /* ===== 通用 ===== */
 .document-editor {
@@ -152,13 +145,15 @@
   text-align: justify;
 }
 
-/* ===== 公文标题（题）—— 方正小标宋简体、居中、28pt ===== */
-.doc-mode-simple .document-editor .ProseMirror .doc-title,
-.doc-mode-gb .document-editor .ProseMirror .doc-title,
-.doc-mode-official .document-editor .ProseMirror .doc-title {
+/* ===== 公文标题（题）—— 方正小标宋简体、居中、32pt 行距 ===== */
+.doc-mode-simple .document-editor .ProseMirror :is(.doc-title, [data-type="doc-title"]),
+.doc-mode-gb .document-editor .ProseMirror :is(.doc-title, [data-type="doc-title"]),
+.doc-mode-official .document-editor .ProseMirror :is(.doc-title, [data-type="doc-title"]) {
   font-family: var(--font-gb-title);
+  text-wrap: balance;
   font-size: 22pt;
-  font-weight: bold;
+  font-weight: 400;
+  font-synthesis: none;
   text-align: center;
   line-height: 32pt;
   margin: 0.5em 0;
@@ -345,8 +340,10 @@
 /* ===== 红头样式 ===== */
 .red-header-text {
   font-family: var(--font-gb-title);
+  text-wrap: balance;
   font-size: 22pt;
-  font-weight: bold;
+  font-weight: 400;
+  font-synthesis: none;
   color: #c00;
   text-align: center;
   line-height: 2.0;
@@ -439,4 +436,64 @@
 
 .ProseMirror .selectedCell {
   background: #fef2f2;
+}
+
+/* 正式公文，版心 156 × 225 mm。窄屏保持可读字号，打印恢复纸面尺寸。 */
+:is(.doc-mode-gb,.doc-mode-official) .document-editor .document-page {
+  padding: 37mm 26mm 35mm 28mm;
+  min-height: 297mm;
+  margin: auto;
+  max-width: 210mm;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  font: 16pt/29pt "Times New Roman",var(--font-gb-fangsong);
+}
+:is(.doc-mode-gb,.doc-mode-official) .document-page .ProseMirror { min-height: 1em; padding: 0; }
+:is(.doc-mode-gb,.doc-mode-official) .document-page .ProseMirror p {
+  font: inherit; text-align: justify; text-indent: 2em;
+}
+:is(.doc-mode-gb,.doc-mode-official) .document-page .ProseMirror :is(h1,h2,h3,h4) { text-indent: 2em; }
+:is(.doc-mode-gb,.doc-mode-official) .document-editor .document-page :is(.gw-title,[data-type="doc-title"]) {
+  margin: 0; padding: 0 0 28pt; text-align: center; text-wrap: balance;
+  font: 22pt/32pt var(--font-gb-title); break-after: avoid;
+}
+.gw-head:not(:empty) { padding-bottom: 1lh; }
+.gw-head:has(+ .gw-letter) { min-height: 35mm; padding: 0; }
+.gw-flag { font-family: var(--font-gb-heiti); }
+.gw-letter, .gw-empty {
+  color: #ce1717; text-align: center; text-wrap: balance;
+  font-family: var(--font-gb-title);
+  font-size: clamp(20px, var(--letter-width, 7cqi), var(--letter-size, 32pt));
+  line-height: 1.2; break-after: avoid;
+}
+.gw-empty { font-size: 24px; padding: 1em 0; border-bottom: 1.5pt solid; margin-bottom: 1em; }
+.gw-letter + .gw-number { padding-top: 2lh; }
+.gw-number:has(em) { display: flex; flex-wrap: wrap; padding-inline: 1em; }
+.gw-number span:last-child { margin-left: auto; }
+.gw-number em { font: inherit; font-family: var(--font-gb-kaiti); }
+.gw-number { text-align: center; padding-bottom: 4mm; border-bottom: 1.5pt solid #ce1717; margin-bottom: 2lh; break-after: avoid; }
+.gw-recipient { text-indent: 0; text-align: left; break-after: avoid; }
+.gw-replaced { display: none; }
+[data-gw-salutation], .gw-addressed .ProseMirror > p:first-of-type { text-indent: 0 !important; }
+.gw-sign { margin: 1lh 2em 0 auto; width: fit-content; max-width: calc(100% - 2em); break-inside: avoid; }
+.gw-unit + .gw-date { padding-left: 2em; }
+.gw-imprint { margin-top: 2lh; font-size: 14pt; border-block: 1.5pt solid; break-inside: avoid; }
+.gw-copy { padding: 0 1em 0 4em; text-indent: -3em; }
+.gw-copy + .gw-print { border-top: 0.75pt solid; }
+.gw-print { display: flex; justify-content: space-between; padding: 0 1em; flex-wrap: wrap; }
+.gw-print span:last-child { margin-left: auto; }
+@media screen {
+  @container (width < 790px) {
+    .ink-paper :is(.doc-mode-gb,.doc-mode-official) .document-editor .document-page {
+      padding: 7cqi 6cqi; min-height: 125cqi;
+      font-size: clamp(17px,3.6cqi,16pt); line-height: 1.75;
+    }
+  }
+  @container (width < 590px) {
+    .document-page .gw-head:has(+ .gw-letter) { min-height: 14cqi; }
+    .document-page .gw-letter + .gw-number { padding-top: 1lh; }
+    .document-page .gw-number { margin-bottom: 1lh; padding-bottom: 6px; }
+    .document-page .gw-imprint { font-size: 15px; }
+    .document-page .gw-sign { margin-right: 1em; }
+  }
 }

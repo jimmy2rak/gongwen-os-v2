@@ -5,7 +5,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { CheckCircle, AlertCircle, X } from "lucide-react";
+import { CheckCircle, AlertCircle, X } from "@/components/ui/icons";
 
 interface Reviewer {
   id: string;

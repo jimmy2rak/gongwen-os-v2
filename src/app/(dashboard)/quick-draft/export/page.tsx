@@ -4,7 +4,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText, Download, History, Trash2, Clock, X } from "lucide-react";
+import { FileText, Download, History, Trash2, Clock, X } from "@/components/ui/icons";
 import { ExportMenu } from "@/components/editor/ExportMenu";
 import { getCategoryColor } from "@/types";
 import { getExportHistory, clearExportHistory, deleteExportRecord, type ExportRecord } from "@/lib/export-history-store";
@@ -15,6 +15,8 @@ interface DocItem {
   title: string;
   category: string;
   content: string;
+  format: string;
+  meta?: string;
 }
 
 export default function ExportPage() {
@@ -49,11 +51,11 @@ export default function ExportPage() {
       {/* 导航 Tab */}
       <div className="flex items-center gap-4 mb-5 border-b border-gray-200">
         <button onClick={() => setTab("export")}
-          className={`pb-2 text-sm font-medium transition-colors border-b-2 ${tab === "export" ? "text-[#163f3a] border-[#163f3a]" : "text-gray-400 border-transparent hover:text-gray-600"}`}>
+          className={`pb-2 text-sm font-medium transition-colors border-b-2 ${tab === "export" ? "text-seal border-seal" : "text-gray-400 border-transparent hover:text-gray-600"}`}>
           <FileText className="w-3.5 h-3.5 inline mr-1" /> 导出文稿
         </button>
         <button onClick={() => setTab("history")}
-          className={`pb-2 text-sm font-medium transition-colors border-b-2 ${tab === "history" ? "text-[#163f3a] border-[#163f3a]" : "text-gray-400 border-transparent hover:text-gray-600"}`}>
+          className={`pb-2 text-sm font-medium transition-colors border-b-2 ${tab === "history" ? "text-seal border-seal" : "text-gray-400 border-transparent hover:text-gray-600"}`}>
           <History className="w-3.5 h-3.5 inline mr-1" /> 导出历史（{history.length}）
         </button>
       </div>
@@ -70,7 +72,7 @@ export default function ExportPage() {
               <p className="text-xs text-gray-400">暂无文档可导出</p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="ink-records">
               {docs.map((d) => (
                 <div key={d.id} className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-white">
                   <div className="w-9 h-9 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0">
@@ -83,7 +85,7 @@ export default function ExportPage() {
                       {d.category}
                     </div>
                   </div>
-                  <ExportMenu title={d.title} content={d.content || ""} onResult={() => setTimeout(refreshHistory, 500)} />
+                  <ExportMenu docMode={d.format} meta={d.meta} title={d.title} content={d.content || ""} onResult={() => setTimeout(refreshHistory, 500)} />
                 </div>
               ))}
             </div>
@@ -116,7 +118,7 @@ export default function ExportPage() {
               <p className="text-xs text-gray-400">暂无导出记录</p>
             </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="ink-records">
               {history.map((r) => (
                 <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-gray-100 hover:border-gray-200 transition-colors">
                   <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${

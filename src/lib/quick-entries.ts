@@ -1,6 +1,6 @@
 // ─── 首页快捷入口目录（静态）────────────────────
 // 用户可在此基础上自定义「可见 + 排序」，配置按账号同步。
-import { PenSquare, LayoutTemplate, FileText, Sparkles, BookOpen, TrendingUp } from "lucide-react";
+import { PenSquare, LayoutTemplate, FileText, Sparkles, BookOpen, TrendingUp } from "@/components/ui/icons";
 
 export interface QuickEntryDef {
   id: string;

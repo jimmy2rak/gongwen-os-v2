@@ -27,7 +27,7 @@ import {
   Eye,
   RefreshCw,
   BookOpen,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { DOCUMENT_CATEGORIES, getCategoryColor, CATEGORY_COLORS, type DocumentCategory } from "@/types";
 import {
   BUILTIN_TEMPLATES,
@@ -411,29 +411,31 @@ export default function TemplatesPage() {
 
   return (
     <DashboardLayout title="模板管理">
-      <div className="flex flex-col md:flex-row md:gap-0 h-full">
+      <div className="ink-templates flex flex-col md:flex-row md:gap-0 h-full">
         {/* ══════════ 左侧：竖排公文类型列表（宽度可拖拽） ══════════ */}
-        <aside style={{ width: asideWidth }} className="hidden md:flex md:flex-col md:flex-shrink-0 md:border-r md:border-[#e7e2d8] md:bg-[#f6f4ef] md:rounded-l-xl md:h-full">
-          <div className="p-3 border-b border-[#e7e2d8]/60 flex items-center gap-2 flex-shrink-0">
+        <aside style={{ width: asideWidth }} className="hidden md:flex md:flex-col md:flex-shrink-0 md:border-r md:border-rule md:bg-stock md:rounded-l-xl md:h-full">
+          <div className="p-3 border-b border-rule/60 flex items-center gap-2 flex-shrink-0">
             <FolderOpen className="w-4 h-4 text-gray-400" />
             <span className="text-xs font-medium text-gray-500">公文类型</span>
           </div>
 
           {/* 内置 11 类 */}
-          <div className="divide-y divide-[#e7e2d8]/40 flex-1">
+          <div className="divide-y divide-rule/40 flex-1">
             {DOCUMENT_CATEGORIES.map((cat) => {
               const isActive = cat === activeCat;
               const color = getCategoryColor(cat);
               return (
-                <button key={cat} onClick={() => setActiveCat(cat)}
+                <button key={cat} aria-pressed={isActive} onClick={() => setActiveCat(cat)}
                   className={`w-full text-left px-4 py-2.5 text-sm transition-colors flex items-center justify-between group ${
                     isActive
-                      ? "font-semibold text-white shadow-sm"
+                      ? "font-semibold text-seal bg-seal/10"
                       : "text-gray-600 hover:bg-white/60"
-                  }`}
-                  style={isActive ? { backgroundColor: color } : undefined}>
-                  <span>{cat}</span>
-                  <span className={`flex items-center gap-2.5 text-[10px] ${isActive ? "text-white/85" : "text-gray-400"}`}>
+                  }`}>
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />
+                    {cat}
+                  </span>
+                  <span className={`flex items-center gap-2.5 text-[10px] ${isActive ? "text-seal" : "text-gray-400"}`}>
                     <span className="flex items-center gap-0.5" title="模板数">
                       <Edit3 className="w-3 h-3" />{tplCountByCat[cat] ?? 0}
                     </span>
@@ -448,7 +450,7 @@ export default function TemplatesPage() {
 
           {/* 自定义分类 */}
           {customCategories.length > 0 && (
-            <div className="divide-y divide-[#e7e2d8]/40 border-t border-dashed border-[#c9a55c]/30 pt-1 flex-shrink-0">
+            <div className="divide-y divide-rule/40 border-t border-dashed border-seal/30 pt-1 flex-shrink-0">
               {customCategories.map((cc) => {
                 const isActive = cc.name === activeCat;
                 const ccColor = resolveCatColor(cc.name);
@@ -478,9 +480,9 @@ export default function TemplatesPage() {
           )}
 
           {/* [+添加公文类型] 按钮 — 固定底部，与上方列表以边框分隔 */}
-          <div className="p-3 border-t border-[#e7e2d8]/60 flex-shrink-0">
+          <div className="p-3 border-t border-rule/60 flex-shrink-0">
             <button onClick={() => setCatModalOpen(true)}
-              className="w-full px-3 py-2 border border-dashed border-[#c9a55c]/40 rounded-lg text-xs text-gray-400 hover:text-[#163f3a] hover:border-[#163f3a]/30 hover:bg-[#163f3a]/5 flex items-center justify-center gap-1.5 transition-colors">
+              className="w-full px-3 py-2 border border-dashed border-seal/40 rounded-lg text-xs text-gray-400 hover:text-seal hover:border-seal/30 hover:bg-seal/5 flex items-center justify-center gap-1.5 transition-colors">
               <Plus className="w-3.5 h-3.5" />添加公文类型
             </button>
           </div>
@@ -490,7 +492,7 @@ export default function TemplatesPage() {
         <select
           value={activeCat}
           onChange={(e) => setActiveCat(e.target.value)}
-          className="md:hidden w-full flex-shrink-0 border border-[#e7e2d8] bg-white px-3 py-2.5 text-sm text-gray-700 rounded-lg mb-2"
+          className="md:hidden w-full flex-shrink-0 border border-rule bg-white px-3 py-2.5 text-sm text-gray-700 rounded-lg mb-2"
         >
           {DOCUMENT_CATEGORIES.map((cat) => (
             <option key={cat} value={cat}>{cat}（模板 {tplCountByCat[cat] ?? 0} · 技能 {skillCountByCat[cat] ?? 0}）</option>
@@ -503,12 +505,12 @@ export default function TemplatesPage() {
         {/* 拖拽分隔条 — 极细线，顶天立地 */}
         <div
           onMouseDown={startResize}
-          className="hidden md:block w-[1px] flex-shrink-0 cursor-col-resize bg-[#e7e2d8]/50 hover:bg-[#c9a55c] transition-colors self-stretch"
+          className="hidden md:block w-[1px] flex-shrink-0 cursor-col-resize bg-rule/50 hover:bg-seal transition-colors self-stretch"
           title="拖拽调整侧栏宽度"
         />
 
         {/* ══════════ 右侧：选中类型的详情面板 ══════════ */}
-        <main className="flex-1 overflow-y-auto p-6 bg-[#f6f4ef] h-full">
+        <main className="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 h-full">
           {/* 面板头部：当前分类名 */}
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
@@ -588,7 +590,7 @@ export default function TemplatesPage() {
                     <Edit3 className="w-3.5 h-3.5 text-blue-500" /> 自定义模板（{customTpls.length}）
                   </h3>
                   <button onClick={() => setTplModal({ cat: activeCat })}
-                    className="flex items-center gap-1 px-2 py-1 text-[11px] text-[#163f3a] hover:bg-[#163f3a]/5 rounded">
+                    className="flex items-center gap-1 px-2 py-1 text-[11px] text-seal hover:bg-seal/5 rounded">
                     <Plus className="w-3 h-3" />新建模板
                   </button>
                 </div>
@@ -598,7 +600,7 @@ export default function TemplatesPage() {
                     <p className="text-xs text-gray-400">暂无自定义模板，点击上方「新建模板」创建</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="ink-template-grid grid gap-3">
                     {customTpls.map((t) => (
                       <CustomTplCard key={t.id} tpl={t}
                         onEdit={() => setTplModal({ edit: t })}
@@ -619,7 +621,7 @@ export default function TemplatesPage() {
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" /> 写作规范 Skill（{skills.length}）
                   </h3>
                   <button onClick={() => setSkillModal({ cat: activeCat })}
-                    className="flex items-center gap-1 px-2 py-1 text-[11px] text-[#163f3a] hover:bg-[#163f3a]/5 rounded">
+                    className="flex items-center gap-1 px-2 py-1 text-[11px] text-seal hover:bg-seal/5 rounded">
                     <Plus className="w-3 h-3" />新增 Skill
                   </button>
                 </div>
@@ -889,7 +891,7 @@ function AddCategoryModal({ onAdd, onClose, onSaveTemplate, onSaveSkill, customC
             <input value={name} onChange={(e) => setName(e.target.value)}
               placeholder="如：决议、意见、公报"
               autoFocus
-              className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+              className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-seal/20" />
           </label>
 
           {/* 标签颜色选择器 */}
@@ -929,7 +931,7 @@ function AddCategoryModal({ onAdd, onClose, onSaveTemplate, onSaveSkill, customC
                         onClick={() => { setSelectedColor(color); }}
                         title={`${color}${isUsed ? "（已占用）" : ""}`}
                         className={`w-7 h-7 rounded-lg transition-all ${
-                          isSelected ? "ring-2 ring-offset-1 ring-[#163f3a] scale-110" : ""
+                          isSelected ? "ring-2 ring-offset-1 ring-seal scale-110" : ""
                         } ${isUsed ? "opacity-25 cursor-not-allowed" : "hover:scale-110 hover:shadow-sm"}`}
                         style={{ backgroundColor: color }}>
                         {isSelected && (
@@ -964,12 +966,12 @@ function AddCategoryModal({ onAdd, onClose, onSaveTemplate, onSaveSkill, customC
 
           <input type="text" value={tplName} onChange={(e) => setTplName(e.target.value)}
             placeholder="模板名称（留空则不创建）"
-            className="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+            className="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-seal/20" />
 
           <div className="relative">
             <textarea value={tplContent} onChange={(e) => setTplContent(e.target.value)} rows={4}
               placeholder='{"titlePattern":"...","sections":[...]} 或粘贴 Markdown 内容'
-              className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+              className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-seal/20" />
             <label className="absolute bottom-2 right-2 flex items-center gap-1.5">
               <input type="file" accept=".md,.docx,.txt,.json" className="hidden" onChange={handleTplFileChange} />
               <span className="px-2 py-1 bg-gray-100 text-[10px] text-gray-500 rounded cursor-pointer hover:bg-gray-200 flex items-center gap-1">
@@ -997,12 +999,12 @@ function AddCategoryModal({ onAdd, onClose, onSaveTemplate, onSaveSkill, customC
 
           <input type="text" value={skillName} onChange={(e) => setSkillName(e.target.value)}
             placeholder="Skill 名称（留空则不创建）"
-            className="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+            className="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-seal/20" />
 
           <div className="relative">
             <textarea value={skillContent} onChange={(e) => setSkillContent(e.target.value)} rows={4}
               placeholder="输入写作规范内容...&#10;&#10;示例：&#10;1. 开头应简明说明发文背景和目的&#10;2. 正文采用分条列项式结构..."
-              className="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+              className="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-seal/20" />
             <label className="absolute bottom-2 right-2 flex items-center gap-1.5">
               <input type="file" accept=".md,.json,.txt" className="hidden" onChange={handleSkillFileChange} />
               <span className="px-2 py-1 bg-gray-100 text-[10px] text-gray-500 rounded cursor-pointer hover:bg-gray-200 flex items-center gap-1">
@@ -1021,7 +1023,7 @@ function AddCategoryModal({ onAdd, onClose, onSaveTemplate, onSaveSkill, customC
           <button onClick={onClose}
             className="px-4 py-1.5 text-xs text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200">取消</button>
           <button onClick={handleSubmit} disabled={!name.trim()}
-            className="px-4 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/90 disabled:bg-gray-300">
+            className="px-4 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/90 disabled:bg-gray-300">
             确认添加
           </button>
         </div>
@@ -1044,7 +1046,7 @@ function BuiltinCard({ tpl, color, onCopy, isActive, onSetActive, onPreview }: {
   try { parsed = JSON.parse(tpl.content); } catch {}
 
   return (
-    <div className={`rounded-xl border bg-white p-5 shadow-sm ${isActive ? "ring-2 ring-[#163f3a]/20" : ""}`}>
+    <div className={`rounded-xl border bg-white p-5 shadow-sm ${isActive ? "ring-2 ring-seal/20" : ""}`}>
       <div className="flex items-start justify-between mb-3">
         <div>
           <div className="flex items-center gap-2">
@@ -1053,7 +1055,7 @@ function BuiltinCard({ tpl, color, onCopy, isActive, onSetActive, onPreview }: {
             </span>
             <h4 className="text-sm font-semibold text-gray-800">{tpl.name}</h4>
             {isActive && (
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-[#163f3a] text-white flex items-center gap-0.5">
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-seal text-white flex items-center gap-0.5">
                 <Check className="w-2.5 h-2.5" /> 当前使用
               </span>
             )}
@@ -1063,7 +1065,7 @@ function BuiltinCard({ tpl, color, onCopy, isActive, onSetActive, onPreview }: {
           <div className="flex items-center gap-1">
             {!isActive && (
               <button onClick={onSetActive}
-                className="flex items-center gap-1 px-2 py-1 bg-[#163f3a]/10 text-[#163f3a] text-[10px] rounded hover:bg-[#163f3a]/20">
+                className="flex items-center gap-1 px-2 py-1 bg-seal/10 text-seal text-[10px] rounded hover:bg-seal/20">
                 <Check className="w-3 h-3" /> 设为当前
               </button>
             )}
@@ -1106,13 +1108,13 @@ function CustomTplCard({ tpl, onEdit, onDelete, isActive, onSetActive, onPreview
   try { parsed = JSON.parse(tpl.content); } catch {}
 
   return (
-    <div className={`bg-white rounded-xl border ${isActive ? "border-[#163f3a]/30 ring-1 ring-[#163f3a]/20" : "border-gray-200"} p-4 hover:shadow-sm transition-shadow`}>
+    <div className={`bg-white rounded-xl border ${isActive ? "border-seal/30 ring-1 ring-seal/20" : "border-gray-200"} p-4 hover:shadow-sm transition-shadow`}>
       <div className="flex items-start justify-between mb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <h4 className="text-sm font-medium text-gray-800 truncate">{tpl.name}</h4>
             {isActive && (
-              <span className="px-1 py-0.5 rounded text-[9px] font-medium bg-[#163f3a] text-white flex items-center gap-0.5 flex-shrink-0">
+              <span className="px-1 py-0.5 rounded text-[9px] font-medium bg-seal text-white flex items-center gap-0.5 flex-shrink-0">
                 <Check className="w-2 h-2" /> 当前
               </span>
             )}
@@ -1132,7 +1134,7 @@ function CustomTplCard({ tpl, onEdit, onDelete, isActive, onSetActive, onPreview
       <div className="flex gap-1.5 mt-3">
         {!isActive && (
           <button onClick={onSetActive}
-            className="flex items-center gap-1 px-2 py-1 bg-[#163f3a]/10 text-[#163f3a] text-[10px] rounded hover:bg-[#163f3a]/20">
+            className="flex items-center gap-1 px-2 py-1 bg-seal/10 text-seal text-[10px] rounded hover:bg-seal/20">
             <Check className="w-3 h-3" /> 设为当前
           </button>
         )}
@@ -1165,13 +1167,13 @@ function SkillRow({ skill, onEdit, onDelete, isActive, onToggleActive, onPreview
 }) {
   return (
     <div className={`flex items-center gap-3 p-3 rounded-lg border transition-colors group ${
-      isActive ? "bg-[#163f3a]/5 border-[#163f3a]/20" : "bg-white border-gray-200 hover:border-gray-300"
+      isActive ? "bg-seal/5 border-seal/20" : "bg-white border-gray-200 hover:border-gray-300"
     }`}>
       <button onClick={onToggleActive} title={isActive ? "取消当前" : "设为当前使用的 Skill"}
         className={`flex items-center justify-center w-4 h-4 rounded border transition-colors flex-shrink-0 ${
           isActive
-            ? "bg-[#163f3a] border-[#163f3a] text-white"
-            : "border-gray-300 hover:border-[#163f3a]/40"
+            ? "bg-seal border-seal text-white"
+            : "border-gray-300 hover:border-seal/40"
         }`}>
         {isActive && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
       </button>
@@ -1325,12 +1327,12 @@ function TemplateFormModal({ initial, defaultCategory, allCategories, onSave, on
               <span className="text-xs text-gray-500">模板名称 *</span>
               <input value={name} onChange={(e) => setName(e.target.value)}
                 placeholder="如：标准通知模板"
-                className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+                className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-seal/20" />
             </label>
             <label className="block">
               <span className="text-xs text-gray-500">公文类型 *</span>
               <select value={category} onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20">
+                className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-seal/20">
                 {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </label>
@@ -1340,11 +1342,11 @@ function TemplateFormModal({ initial, defaultCategory, allCategories, onSave, on
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button onClick={() => { setEditMode("md"); setMdText(jsonToMd(content)); }}
-                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "md" ? "bg-[#163f3a] text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
+                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "md" ? "bg-seal text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
                 MD 纯文本
               </button>
               <button onClick={() => { setEditMode("json"); }}
-                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "json" ? "bg-[#163f3a] text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
+                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "json" ? "bg-seal text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
                 JSON 编辑
               </button>
             </div>
@@ -1373,22 +1375,22 @@ function TemplateFormModal({ initial, defaultCategory, allCategories, onSave, on
               <span className="text-xs text-gray-500">
                 Markdown 格式（# 标题 → titlePattern，## 章节 → section，章节下方文字 → sectionSamples）
                 <button onClick={() => { setMdText(`# 关于${name || "示例主题"}的${category}\n\n## 主送机关\n各有关单位：\n\n## 正文\n\n## 发文机关\n\n## 成文日期\n`); }}
-                  className="ml-2 text-[#163f3a] hover:underline text-[10px]">插入示例</button>
+                  className="ml-2 text-seal hover:underline text-[10px]">插入示例</button>
               </span>
               <textarea value={mdText} onChange={(e) => setMdText(e.target.value)} rows={10}
                 placeholder="# 关于{topic}的通知\n\n## 主送机关\n\n## 正文\n\n## 发文机关\n\n## 成文日期"
-                className="mt-1 w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+                className="mt-1 w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-seal/20" />
             </label>
           ) : (
             <label className="block">
               <span className="text-xs text-gray-500">
                 模板 JSON
                 <a href="#" onClick={(e) => { e.preventDefault(); setContent(JSON.stringify(defaultContent, null, 2)); }}
-                  className="ml-2 text-[#163f3a] hover:underline">重置为默认结构</a>
+                  className="ml-2 text-seal hover:underline">重置为默认结构</a>
               </span>
               <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={10}
                 placeholder='{"titlePattern":"关于{topic}的通知","sections":["标题","主送机关","正文","发文机关","成文日期"],"sectionSamples":[],"structureHint":"","formatRules":[]}'
-                className="mt-1 w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+                className="mt-1 w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-seal/20" />
             </label>
           )}
         </div>
@@ -1397,7 +1399,7 @@ function TemplateFormModal({ initial, defaultCategory, allCategories, onSave, on
           <button onClick={onClose}
             className="px-4 py-1.5 text-xs text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200">取消</button>
           <button onClick={handleSubmit} disabled={!name.trim()}
-            className="px-4 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/90 disabled:bg-gray-300">保存</button>
+            className="px-4 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/90 disabled:bg-gray-300">保存</button>
         </div>
       </div>
     </div>
@@ -1470,12 +1472,12 @@ function SkillFormModal({ initial, defaultCategory, allCategories, onSave, onClo
               <span className="text-xs text-gray-500">Skill 名称 *</span>
               <input value={name} onChange={(e) => setName(e.target.value)}
                 placeholder="如：通知写作规范"
-                className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+                className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-seal/20" />
             </label>
             <label className="block">
               <span className="text-xs text-gray-500">公文类型 *</span>
               <select value={category} onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20">
+                className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-seal/20">
                 {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </label>
@@ -1485,11 +1487,11 @@ function SkillFormModal({ initial, defaultCategory, allCategories, onSave, onClo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button onClick={() => { setEditMode("md"); setContent(jsonToMd(content)); }}
-                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "md" ? "bg-[#163f3a] text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
+                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "md" ? "bg-seal text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
                 MD 纯文本
               </button>
               <button onClick={() => { setEditMode("json"); setContent(mdToJson(content)); }}
-                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "json" ? "bg-[#163f3a] text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
+                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "json" ? "bg-seal text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
                 JSON 编辑
               </button>
             </div>
@@ -1518,18 +1520,18 @@ function SkillFormModal({ initial, defaultCategory, allCategories, onSave, onClo
               <span className="text-xs text-gray-500">
                 Markdown 格式（每行一条规则，自动编号）
                 <button onClick={() => setContent("1. 标题必须包含事由+文种\n2. 正文事项应具体可操作\n3. 结尾用「特此通知。」\n4. 成文日期用阿拉伯数字")}
-                  className="ml-2 text-[#163f3a] hover:underline text-[10px]">插入示例</button>
+                  className="ml-2 text-seal hover:underline text-[10px]">插入示例</button>
               </span>
               <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={8}
                 placeholder="1. 标题必须包含事由+文种&#10;2. 正文事项应具体可操作&#10;3. ..."
-                className="mt-1 w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+                className="mt-1 w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-seal/20" />
             </label>
           ) : (
             <label className="block">
               <span className="text-xs text-gray-500">JSON 格式（字符串数组或 &#123;rules: [...]&#125; 对象）</span>
               <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={8}
                 placeholder='["标题必须包含事由+文种","正文事项应具体可操作"]'
-                className="mt-1 w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#163f3a]/20" />
+                className="mt-1 w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-seal/20" />
             </label>
           )}
         </div>
@@ -1538,7 +1540,7 @@ function SkillFormModal({ initial, defaultCategory, allCategories, onSave, onClo
           <button onClick={onClose}
             className="px-4 py-1.5 text-xs text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200">取消</button>
           <button onClick={handleSubmit} disabled={!name.trim() || !content.trim()}
-            className="px-4 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/90 disabled:bg-gray-300">保存</button>
+            className="px-4 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/90 disabled:bg-gray-300">保存</button>
         </div>
       </div>
     </div>

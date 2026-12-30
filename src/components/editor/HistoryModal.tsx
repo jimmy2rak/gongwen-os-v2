@@ -5,7 +5,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { Clock, FileText, RotateCcw, X, AlertCircle, GitCommit } from "lucide-react";
+import { Clock, FileText, RotateCcw, X, AlertCircle, GitCommit } from "@/components/ui/icons";
 import { diffWords } from "diff";
 
 interface Version {
@@ -268,7 +268,7 @@ export function HistoryModal({ docId, open, onClose }: HistoryModalProps) {
                 return (
                   <div key={v.id}
                     onClick={() => handleSelectVersion(v.id)}
-                    className={`p-2.5 rounded-lg cursor-pointer transition-colors ${
+                    className={`px-2 py-1.5 rounded-md cursor-pointer transition-colors ${
                       isSelected ? "bg-red-50 border border-red-200" : "hover:bg-gray-100 border border-transparent"
                     }`}>
                     <div className="flex items-center justify-between">

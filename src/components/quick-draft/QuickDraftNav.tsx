@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, PenLine, ListTree, ListChecks, History, Download } from "lucide-react";
+import { LayoutDashboard, PenLine, ListTree, ListChecks, History, Download } from "@/components/ui/icons";
 
 const ITEMS = [
   { href: "/quick-draft", label: "工作台", icon: LayoutDashboard, exact: true },
@@ -18,7 +18,7 @@ const ITEMS = [
 export function QuickDraftNav() {
   const pathname = usePathname();
   return (
-    <div className="flex items-center gap-1 px-6 py-2.5 border-b border-gray-200 bg-white overflow-x-auto">
+    <div className="ink-tabs flex items-center gap-1 px-6 py-2.5 border-b border-gray-200 bg-white overflow-x-auto">
       {ITEMS.map((it) => {
         const on = it.exact ? pathname === it.href : pathname === it.href || pathname.startsWith(it.href + "/");
         const Icon = it.icon;
@@ -26,6 +26,7 @@ export function QuickDraftNav() {
           <Link
             key={it.href}
             href={it.href}
+            aria-current={on ? "page" : undefined}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors ${
               on ? "bg-red-50 text-red-700 font-medium" : "text-gray-600 hover:bg-gray-100"
             }`}

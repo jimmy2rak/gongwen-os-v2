@@ -21,9 +21,9 @@ import { useQuotationStore } from "@/stores/quotation.store";
 import Link from "next/link";
 import {
   BookOpen, XCircle, Search,
-  ExternalLink, Clock, UserCheck, Eye, MessageSquare, FileUp,
+  ExternalLink, Clock, RefreshCw, UserCheck, Eye, MessageSquare, FileUp,
   Quote as QuoteIcon, Plus, ChevronDown,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { KnowledgeChat } from "@/components/ai/KnowledgeChat";
 import { getAllCategories, getCategoryColor } from "@/types";
 import { cachedFetch, invalidateCache } from "@/lib/cache";
@@ -200,7 +200,7 @@ export default function KnowledgePage() {
 
   return (
     <DashboardLayout title="公文知识库">
-      <div className="p-4 md:p-6 max-w-6xl mx-auto space-y-4">
+      <div className="ink-knowledge ink-section space-y-4">
         {/* 头部 */}
         <div className="flex items-center justify-between">
           {/* 点选菜单：已审阅公文库 / 金句库 */}
@@ -222,7 +222,7 @@ export default function KnowledgePage() {
                 <div className="absolute z-30 mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg py-1">
                   <button
                     onClick={() => { setView("reviewed"); setMenuOpen(false); }}
-                    className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 hover:bg-gray-50 ${view === "reviewed" ? "text-[#163f3a] font-medium" : "text-gray-600"}`}
+                    className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 hover:bg-gray-50 ${view === "reviewed" ? "text-seal font-medium" : "text-gray-600"}`}
                   >
                     <BookOpen className="w-3.5 h-3.5" /> 已审阅公文库
                   </button>
@@ -245,11 +245,11 @@ export default function KnowledgePage() {
                   <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input value={search} onChange={(e) => setSearch(e.target.value)}
                     placeholder="搜索标题..."
-                    className="pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg w-48 focus:outline-none focus:ring-1 focus:ring-[#163f3a]/30" />
+                    className="pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg w-48 focus:outline-none focus:ring-1 focus:ring-seal/30" />
                 </div>
                 <button onClick={loadDocs} title="刷新"
-                  className="p-1.5 text-gray-400 hover:text-[#163f3a] rounded-lg hover:bg-[#163f3a]/5">
-                  <Clock className="w-4 h-4" />
+                  className="p-1.5 text-gray-400 hover:text-seal rounded-lg hover:bg-seal/5">
+                  <RefreshCw className="w-4 h-4" />
                 </button>
                 <button onClick={() => setShowDocxImport(true)} title="从 Word 导入"
                   className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-white border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50">
@@ -271,7 +271,7 @@ export default function KnowledgePage() {
             {/* 公文类型筛选 */}
             <div className="flex flex-wrap gap-1.5">
               <button onClick={() => setActiveCat("")}
-                className={`px-2.5 py-1 text-[11px] rounded-full transition-colors ${!activeCat ? "bg-[#163f3a] text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
+                className={`px-2.5 py-1 text-[11px] rounded-full transition-colors ${!activeCat ? "bg-seal text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
                 全部
               </button>
               {allCats.map((cat) => {
@@ -302,11 +302,11 @@ export default function KnowledgePage() {
                 <p className="text-xs text-gray-300 mt-1">已审阅的公文将自动出现在知识库中</p>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div>
                 {filteredDocs.map((doc) => {
                   const color = getCategoryColor(doc.category);
                   return (
-                    <div key={doc.id} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-[#e7e2d8] hover:shadow-sm transition-shadow group">
+                    <div key={doc.id} className="ink-entry flex items-center gap-3 group">
                       <div className="w-1 h-10 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -316,10 +316,12 @@ export default function KnowledgePage() {
                           </span>
                         </div>
                         <div className="flex items-center gap-3 mt-0.5 text-[10px] text-gray-400">
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {doc.reviewedAt ? new Date(doc.reviewedAt).toLocaleDateString("zh-CN") : ""}
-                          </span>
+                          {doc.reviewedAt && (
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {new Date(doc.reviewedAt).toLocaleDateString("zh-CN")}
+                            </span>
+                          )}
                           {doc.reviewerName && (
                             <span className="flex items-center gap-1">
                               <UserCheck className="w-3 h-3" />
@@ -378,7 +380,7 @@ export default function KnowledgePage() {
       <button
         onClick={() => setChatOpen(true)}
         title="AI 问答（@ 选择文章 / 选择技能）"
-        className="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-red-600 text-white shadow-lg flex items-center justify-center hover:bg-red-700 active:scale-95 transition-transform"
+        className="ink-ask fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-red-600 text-white shadow-lg flex items-center justify-center hover:bg-red-700 active:scale-95 transition-transform"
       >
         <MessageSquare className="w-6 h-6" />
       </button>

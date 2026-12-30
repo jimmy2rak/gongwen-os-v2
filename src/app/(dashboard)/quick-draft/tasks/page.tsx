@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Trash2, PenLine, ListTree, ExternalLink } from "lucide-react";
+import { Trash2, PenLine, ListTree, ExternalLink } from "@/components/ui/icons";
 import { getTasks, deleteTask, type GenTask } from "@/lib/task-store";
 import { CustomDialog } from "@/components/ui/CustomDialog";
 
@@ -36,7 +36,7 @@ export default function TasksPage() {
           <p className="text-xs text-gray-400">暂无生成任务，去「出稿」或「大纲」生成初稿吧</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="ink-records">
           {tasks.map((t) => {
             const Icon = t.kind === "quick" ? PenLine : ListTree;
             return (

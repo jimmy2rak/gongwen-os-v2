@@ -4,7 +4,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { HelpCircle, CheckCircle, Clock, ZoomIn } from "lucide-react";
+import { HelpCircle, CheckCircle, Clock, ZoomIn } from "@/components/ui/icons";
 
 interface EditorFooterBarProps {
   content: string;

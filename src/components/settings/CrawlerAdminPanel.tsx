@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import {
   Plus, Trash2, Pencil, X, Check, Globe, Copy, Download, Code2, Terminal,
   BookTemplate, Wand2,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { CustomDialog } from "@/components/ui/CustomDialog";
 import { getAllCategories } from "@/types";
 
@@ -270,9 +270,9 @@ export default function CrawlerAdminPanel() {
       </div>
 
       {/* ── 内置模板快速载入 ── */}
-      <div className="mb-5 border border-dashed border-[#163f3a]/20 rounded-xl p-4 bg-[#f6f4ef]">
+      <div className="mb-5 border border-dashed border-seal/20 rounded-xl p-4 bg-stock">
         <div className="flex items-center gap-2 mb-3">
-          <BookTemplate className="w-4 h-4 text-[#163f3a]" />
+          <BookTemplate className="w-4 h-4 text-seal" />
           <span className="text-xs font-medium text-gray-700">内置模板</span>
           <span className="text-[10px] text-gray-400">点击模板自动填入表单，保存即生效</span>
         </div>
@@ -284,7 +284,7 @@ export default function CrawlerAdminPanel() {
               disabled={isSourceAlreadyAdded(p.sourceName)}
               title={isSourceAlreadyAdded(p.sourceName) ? `${p.sourceName} 已存在` : p.description}
               className="flex items-center gap-1.5 px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg
-                         hover:border-[#163f3a]/40 hover:bg-[#163f3a]/5 transition-colors
+                         hover:border-seal/40 hover:bg-seal/5 transition-colors
                          disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Globe className="w-3.5 h-3.5 text-gray-400" />
@@ -331,7 +331,7 @@ export default function CrawlerAdminPanel() {
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <button onClick={() => openGenerate(s)}
-                    className="flex items-center gap-1 px-2 py-1 text-[11px] bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/80"
+                    className="flex items-center gap-1 px-2 py-1 text-[11px] bg-seal text-white rounded-lg hover:bg-seal/80"
                     title="生成一键爬虫脚本">
                     <Terminal className="w-3 h-3" /> 生成脚本
                   </button>
@@ -405,7 +405,7 @@ export default function CrawlerAdminPanel() {
           <div className="bg-white rounded-2xl shadow-2xl w-[92vw] max-w-3xl h-[82vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 flex-shrink-0">
               <div className="flex items-center gap-2">
-                <Wand2 className="w-4 h-4 text-[#163f3a]" />
+                <Wand2 className="w-4 h-4 text-seal" />
                 <h2 className="text-sm font-medium text-gray-800">自定义爬虫脚本生成器</h2>
               </div>
               <div className="flex items-center gap-1.5">
@@ -424,7 +424,7 @@ export default function CrawlerAdminPanel() {
                   a.click();
                   URL.revokeObjectURL(url);
                 }} disabled={!genCode || genLoading}
-                  className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/80 disabled:opacity-50">
+                  className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/80 disabled:opacity-50">
                   <Download className="w-3 h-3" /> 下载 .py
                 </button>
                 <button onClick={() => setShowCustomGen(false)}
@@ -505,7 +505,7 @@ export default function CrawlerAdminPanel() {
           <div className="bg-white rounded-2xl shadow-2xl w-[92vw] max-w-3xl h-[82vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 flex-shrink-0">
               <div className="flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-[#163f3a]" />
+                <Code2 className="w-4 h-4 text-seal" />
                 <h2 className="text-sm font-medium text-gray-800">一键爬虫脚本 · {genSource.sourceName}</h2>
               </div>
               <div className="flex items-center gap-1.5">
@@ -515,7 +515,7 @@ export default function CrawlerAdminPanel() {
                   {genCopyOk ? "已复制" : "复制全部代码"}
                 </button>
                 <button onClick={downloadCode} disabled={!genCode || genLoading}
-                  className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/80 disabled:opacity-50">
+                  className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/80 disabled:opacity-50">
                   <Download className="w-3 h-3" /> 下载 crawler_task_{genSource.id}.py
                 </button>
                 <button onClick={() => setGenSource(null)}

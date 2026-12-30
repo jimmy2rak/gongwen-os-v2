@@ -11,7 +11,7 @@ import { getAllCategories } from "@/types";
 import {
   Newspaper, ExternalLink, Clock, Tag, RefreshCw, Eye, Star, FileText,
   Plus, X, CheckCircle,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { useRouter } from "next/navigation";
 import { toggleFavorite } from "@/lib/favorite-store";
 import { useAuthStore } from "@/stores/auth.store";
@@ -431,7 +431,7 @@ export default function HotArticlesPage() {
             </div>
             <div className="flex items-center gap-1.5 flex-shrink-0">
               <button onClick={() => handleEditAsDoc(preview)}
-                className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/80">
+                className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/80">
                 <FileText className="w-3 h-3" /> 创建为文档
               </button>
               <button onClick={() => { setFavCat(preview.columnId || "通知"); setFavDialog(preview); }}
@@ -452,7 +452,7 @@ export default function HotArticlesPage() {
           />
         </div>
       ) : (
-        <div className="p-4 md:p-6 max-w-5xl mx-auto space-y-4">
+        <div className="ink-news ink-section space-y-4">
         {/* 头部 — 统一标题 "热点推送"，无副标题 */}
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-gray-800">热点推送</h2>
@@ -476,7 +476,7 @@ export default function HotArticlesPage() {
         {loading ? (
           <div className="space-y-2">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="bg-white rounded-xl border border-[#e7e2d8] p-4 animate-pulse">
+              <div key={i} className="bg-white rounded-xl border border-rule p-4 animate-pulse">
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="h-4 bg-gray-200 rounded w-3/4 mb-2" />
@@ -502,11 +502,11 @@ export default function HotArticlesPage() {
             <p className="text-sm text-gray-400">暂无热点文章，请等待超管运行爬虫入库</p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div>
             {visibleItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-xl border border-[#e7e2d8] p-4 hover:shadow-sm transition-shadow cursor-pointer"
+                className="ink-story cursor-pointer"
                 onClick={() => handleRowClick(item)}
               >
                 <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-3">
@@ -516,7 +516,7 @@ export default function HotArticlesPage() {
                     <div className="flex items-center gap-3 mt-2 flex-wrap text-[10px] text-gray-400">
                       {item.crawlDate && <span className="flex items-center gap-1"><Clock className="w-2.5 h-2.5" />{item.crawlDate}</span>}
                       {item.sourceName && <span className="flex items-center gap-1"><Tag className="w-2.5 h-2.5" />{item.sourceName}</span>}
-                      {item.columnId && <span className="px-1.5 py-0.5 bg-[#163f3a]/10 text-[#163f3a] rounded">{item.columnId}</span>}
+                      {item.columnId && <span className="px-1.5 py-0.5 bg-seal/10 text-seal rounded">{item.columnId}</span>}
                     </div>
                   </div>
                   {/* 操作按钮 — 阻止点击冒泡，以免触发行点击预览 */}

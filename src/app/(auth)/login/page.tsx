@@ -1,14 +1,16 @@
 // ─── 登录 / 注册 / 验证码 / 找回密码 ───────────────
-// 布局：叶子笔 Logo → 介绍文字 → Toggle Group（密码登录 / 验证码链接登录）
+// 布局：公文标识 → 介绍文字 → Toggle Group（密码登录 / 验证码链接登录）
 //      → 输入框 → 登录/注册按钮 → 小字提示 + 找回密码 → 底部 GitHub 链接
 
 "use client";
+
+import { BrandMark } from "@/components/layout/BrandMark";
 
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import { preloadAll } from "@/lib/preload-cache";
-import { Mail, Lock, User, Key } from "lucide-react";
+import { Mail, Lock, User, Key } from "@/components/ui/icons";
 
 type LoginMode = "password" | "code";
 // 密码模式下的子流程：登录 / 注册 / 找回密码
@@ -16,32 +18,6 @@ type SubFlow = "login" | "register" | "forgot";
 
 // 仓库地址（底部「前往仓库」）
 const REPO_URL = "https://github.com/jimmy2rak/gongwen-os-v2";
-
-// 叶子笔 Logo（叶身 + 中脉笔杆 + 笔尖）
-function LeafPenLogo() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-7 h-7" aria-hidden="true">
-      <path
-        d="M4 20 C 4 11 10 4 19 4 C 19 13 13 20 4 20 Z"
-        fill="white"
-      />
-      <path
-        d="M5.5 18.5 L 14.5 8"
-        stroke="#163f3a"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M14.5 8 L 20 3"
-        stroke="white"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        fill="none"
-      />
-    </svg>
-  );
-}
 
 function AuthContent() {
   const router = useRouter();
@@ -184,19 +160,17 @@ function AuthContent() {
     finally { setLoading(false); }
   };
 
-  const btnClass = "w-full py-2.5 bg-[#163f3a] hover:bg-[#0f2d2a] disabled:bg-gray-300 text-white text-sm font-medium rounded-lg transition-colors";
-  const inputClass = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#163f3a] focus:border-transparent";
+  const btnClass = "w-full py-2.5 bg-seal hover:bg-seal-deep disabled:bg-gray-300 text-white text-sm font-medium rounded-lg transition-colors";
+  const inputClass = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-seal focus:border-transparent";
   const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
+    <div className="ink-auth min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-sm mx-auto">
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
           {/* ── Logo + 介绍文字 ── */}
           <div className="flex flex-col items-center mb-6">
-            <div className="w-12 h-12 rounded-xl bg-[#163f3a] flex items-center justify-center mb-3">
-              <LeafPenLogo />
-            </div>
+            <BrandMark size={54} />
             <h2 className="text-lg font-semibold text-gray-900">公文 OS</h2>
             <p className="text-sm text-gray-500 mt-0.5">智能公文写作系统</p>
           </div>
@@ -212,7 +186,7 @@ function AuthContent() {
                 onClick={() => { setMode(opt.k); if (opt.k === "code") setSub("login"); }}
                 className={`flex-1 py-2 min-h-[44px] text-xs font-medium rounded-md transition-colors ${
                   mode === opt.k
-                    ? "bg-white text-[#163f3a] shadow-sm"
+                    ? "bg-white text-seal shadow-sm"
                     : "text-gray-500 hover:text-gray-700"
                 }`}
               >
@@ -246,10 +220,10 @@ function AuthContent() {
                 {loading ? "登录中..." : "登录"}
               </button>
               <div className="flex items-center justify-between text-xs text-gray-400 pt-1">
-                <button type="button" onClick={() => setSub("register")} className="hover:text-[#163f3a] transition-colors">
+                <button type="button" onClick={() => setSub("register")} className="hover:text-seal transition-colors">
                   还没有账号？去注册
                 </button>
-                <button type="button" onClick={() => setSub("forgot")} className="hover:text-[#163f3a] transition-colors">
+                <button type="button" onClick={() => setSub("forgot")} className="hover:text-seal transition-colors">
                   找回密码
                 </button>
               </div>
@@ -278,7 +252,7 @@ function AuthContent() {
                 {loading ? "注册中..." : "注册"}
               </button>
               <div className="text-center text-xs text-gray-400 pt-1">
-                <button type="button" onClick={() => setSub("login")} className="hover:text-[#163f3a] transition-colors">
+                <button type="button" onClick={() => setSub("login")} className="hover:text-seal transition-colors">
                   已有账号？返回登录
                 </button>
               </div>
@@ -300,7 +274,7 @@ function AuthContent() {
                 {loading ? "发送中..." : "发送重置链接"}
               </button>
               <div className="text-center text-xs text-gray-400 pt-1">
-                <button type="button" onClick={() => setSub("login")} className="hover:text-[#163f3a] transition-colors">
+                <button type="button" onClick={() => setSub("login")} className="hover:text-seal transition-colors">
                   返回登录
                 </button>
               </div>
@@ -345,7 +319,7 @@ function AuthContent() {
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs text-gray-300 hover:text-gray-500 transition-colors"
+            className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-seal transition-colors"
             title="前往 GitHub 仓库"
           >
             <svg viewBox="0 0 16 16" className="w-4 h-4 fill-current" fill="currentColor">
@@ -363,7 +337,7 @@ function AuthContent() {
 export default function LoginPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="ink-auth min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-gray-500">加载中...</div>
       </div>
     }>

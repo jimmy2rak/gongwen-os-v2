@@ -11,7 +11,7 @@ import { getCachedData, writePreload } from "@/lib/preload-cache";
 import {
   FileText, FileSearch, CheckCircle, LayoutTemplate, Sparkles,
   TrendingUp, Clock, ArrowRight, BookOpen, Settings,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { resolveEntries, DEFAULT_QUICK_ENTRIES } from "@/lib/quick-entries";
 import { QuickEntryManager } from "@/components/home/QuickEntryManager";
 
@@ -63,7 +63,7 @@ export default function HomePage() {
     }).catch(() => {}).finally(() => { if (mounted.current) setQuickLoading(false); });
 
     Promise.all([
-      cachedFetch("docs:1", () => fetch("/api/documents?pageSize=1").then((r) => r.json())),
+      cachedFetch("docs:5", () => fetch("/api/documents?pageSize=5").then((r) => r.json())),
       cachedFetch("docs:reviewed", () => fetch("/api/documents?reviewed=true&pageSize=100").then((r) => r.json()).catch(() => ({ success: false }))),
       cachedFetch("docs:pending", () => fetch("/api/documents?reviewed=false&pageSize=100").then((r) => r.json()).catch(() => ({ success: false }))),
       cachedFetch("templates", () => fetch("/api/templates").then((r) => r.json())),
@@ -101,7 +101,7 @@ export default function HomePage() {
   ];
 
   const SkeletonCard = () => (
-    <div className="bg-white rounded-xl border border-[#e7e2d8] p-4 animate-pulse">
+    <div className="bg-white rounded-xl border border-rule p-4 animate-pulse">
       <div className="w-8 h-8 rounded-lg bg-gray-200 mb-3" />
       <div className="h-7 w-16 bg-gray-200 rounded mb-1" />
       <div className="h-3 w-12 bg-gray-100 rounded" />
@@ -128,16 +128,16 @@ export default function HomePage() {
 
   return (
     <DashboardLayout title="首页">
-      <div className="p-4 md:p-6 max-w-6xl mx-auto space-y-6">
+      <div className="ink-home">
         {/* 统计卡片 */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="ink-stats">
           {loading ? (
             <>
               <SkeletonCard /><SkeletonCard /><SkeletonCard /><SkeletonCard /><SkeletonCard />
             </>
           ) : cards.map((c) => (
             <Link key={c.label} href={c.href}
-              className="block bg-white rounded-xl border border-[#e7e2d8] p-4 hover:shadow-sm transition-shadow group">
+              className="block bg-white rounded-xl border border-rule p-4 hover:shadow-sm transition-shadow group">
               <div className="flex items-center justify-between mb-3">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: c.bg }}>
                   <c.icon className="w-4 h-4" style={{ color: c.color }} />
@@ -151,25 +151,28 @@ export default function HomePage() {
         </div>
 
         {/* 第二行：最近文档 + 快捷入口 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="ink-desk">
           {/* 最近文档 */}
-          <div className="bg-white rounded-xl border border-[#e7e2d8] p-4">
+          <div className="bg-white rounded-xl border border-rule p-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-medium text-gray-700 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-gray-400" /> 最近文档
               </h3>
-              <Link href="/documents" className="text-[10px] text-[#163f3a] hover:underline">查看全部</Link>
+              <Link href="/documents" className="text-[10px] text-seal hover:underline">查看全部</Link>
             </div>
             {loading ? (
               <div className="text-xs text-gray-400 py-4 text-center">加载中...</div>
             ) : recentDocs.length === 0 ? (
-              <div className="text-xs text-gray-400 py-4 text-center">暂无文档</div>
+              <div className="ink-empty">
+                <FileText size={32} strokeWidth={1.25} />暂无文档
+                <Link href="/">打开公文编辑器<ArrowRight size={16} /></Link>
+              </div>
             ) : (
-              <div className="space-y-1.5">
-                {recentDocs.map((doc: any) => (
+              <div className="ink-recents">
+                {recentDocs.map((doc: any, index: number) => (
                   <Link key={doc.id} href={`/documents/${doc.id}`}
                     className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-50 transition-colors group">
-                    <FileText className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" />
+                    <small aria-hidden="true">{String(index + 1).padStart(2, "0")}</small>
                     <span className="text-xs text-gray-700 truncate flex-1">{doc.title}</span>
                     <span className="text-[10px] text-gray-400">
                       {doc.updatedAt ? new Date(doc.updatedAt).toLocaleDateString("zh-CN") : ""}
@@ -181,7 +184,7 @@ export default function HomePage() {
           </div>
 
           {/* 快捷入口 */}
-          <div className="bg-white rounded-xl border border-[#e7e2d8] p-4">
+          <div className="bg-white rounded-xl border border-rule p-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-medium text-gray-700 flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5 text-gray-400" /> 快捷入口
@@ -189,7 +192,7 @@ export default function HomePage() {
               <button
                 onClick={() => setMgrOpen(true)}
                 title="管理快捷入口"
-                className="p-1.5 -mr-1.5 text-gray-400 hover:text-[#163f3a] hover:bg-[#163f3a]/5 rounded-lg transition-colors"
+                className="p-1.5 -mr-1.5 text-gray-400 hover:text-seal hover:bg-seal/5 rounded-lg transition-colors"
               >
                 <Settings className="w-4 h-4" />
               </button>
@@ -223,9 +226,9 @@ export default function HomePage() {
         </div>
 
         {/* 底部：使用提示 */}
-        <div className="bg-gradient-to-r from-[#163f3a]/5 to-[#c9a55c]/10 rounded-xl border border-[#e7e2d8] p-4">
+        <div className="ink-note">
           <div className="flex items-start gap-3">
-            <BookOpen className="w-5 h-5 text-[#163f3a] mt-0.5" />
+            <BookOpen className="w-5 h-5 text-seal mt-0.5" />
             <div>
               <p className="text-xs font-medium text-gray-700">使用提示</p>
               <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">

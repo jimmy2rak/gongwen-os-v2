@@ -70,6 +70,7 @@ export async function GET(req: NextRequest) {
         title: documents.title,
         category: documents.category,
         format: documents.format,
+        meta: documents.meta,
         content: documents.content,
         reviewed: documents.reviewed,
         reviewerId: documents.reviewerId,

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/stores/auth.store";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { KeyRound, User, Eye, Settings as SettingsIcon, Sparkles, UserCheck, Globe, Terminal, Shield, Brain } from "lucide-react";
+import { KeyRound, User, Eye, Settings as SettingsIcon, Sparkles, UserCheck, Globe, Terminal, Shield, Brain } from "@/components/ui/icons";
 import ApiConfigPanel from "@/components/settings/ApiConfigPanel";
 import ProfilePanel from "@/components/settings/ProfilePanel";
 import GlobalSkillPanel from "@/components/settings/GlobalSkillPanel";
@@ -67,7 +67,7 @@ export default function SettingsPage() {
 
   return (
     <DashboardLayout title="系统设置">
-      <div className="max-w-6xl mx-auto">
+      <div className="ink-settings max-w-6xl mx-auto">
         {/* 移动端：顶部可滑动二级分类菜单（参考「一键初稿」二级导航） */}
         <div className="md:hidden flex items-center gap-1 px-4 py-2 border-b border-sidebar-border bg-white overflow-x-auto sticky top-0 z-20">
           {visibleMenus.map((m) => {
@@ -76,9 +76,9 @@ export default function SettingsPage() {
             return (
               <button
                 key={m.id}
-                onClick={() => setActive(m.id)}
+                aria-pressed={on} onClick={() => setActive(m.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors ${
-                  on ? "bg-[#163f3a]/10 text-[#163f3a] font-medium" : "text-gray-600 hover:bg-gray-100"
+                  on ? "bg-seal/10 text-seal font-medium" : "text-gray-600 hover:bg-gray-100"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -88,7 +88,7 @@ export default function SettingsPage() {
           })}
         </div>
         <div className="p-4 md:p-6 flex gap-6">
-          <aside className="hidden md:flex w-56 flex-shrink-0 flex-col">
+          <aside className="hidden md:flex w-44 xl:w-56 flex-shrink-0 flex-col">
             <div className="flex items-center gap-1.5 px-3 mb-2 text-xs text-gray-400">
               <SettingsIcon className="w-3.5 h-3.5" />
               <span>设置项</span>
@@ -100,7 +100,7 @@ export default function SettingsPage() {
                 return (
                   <button
                     key={m.id}
-                    onClick={() => setActive(m.id)}
+                    aria-pressed={on} onClick={() => setActive(m.id)}
                     className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition ${
                       on ? "bg-red-50 text-red-600 font-medium" : "text-gray-600 hover:bg-gray-100"
                     }`}

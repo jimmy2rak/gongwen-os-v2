@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, ExternalLink, Clock } from "lucide-react";
+import { FileText, ExternalLink, Clock } from "@/components/ui/icons";
 import { getCategoryColor } from "@/types";
 
 interface DocItem {
@@ -48,7 +48,7 @@ export default function RecentPage() {
           <p className="text-xs text-gray-400">暂无文档</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="ink-records">
           {docs.map((d) => (
             <Link
               key={d.id}

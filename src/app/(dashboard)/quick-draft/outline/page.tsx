@@ -3,7 +3,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Wand2, Loader2, X, ListTree, FileText, Settings } from "lucide-react";
+import { Wand2, Loader2, X, ListTree, FileText, Settings } from "@/components/ui/icons";
 import { getAllCategories } from "@/types";
 import { useGenerate } from "@/lib/ai/use-generate";
 import { GenActions } from "@/components/quick-draft/GenActions";

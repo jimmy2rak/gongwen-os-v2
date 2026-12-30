@@ -13,12 +13,13 @@ import {
   Minus, Undo, Redo, Pilcrow,
   FileText, Hash, Stamp, Type,
   Highlighter, Heading,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { useState } from "react";
 import { CustomDialog } from "@/components/ui/CustomDialog";
 import { sanitizeGovHtml } from "@/lib/sanitize-gov-html";
 
 interface EditorToolbarProps {
+  onField?: (field: "redHeader" | "docNumber") => void;
   editor: Editor | null;
   onImageUpload: () => void;
 }
@@ -49,7 +50,7 @@ const cmd = (editor: Editor) => ({
   },
 });
 
-export function EditorToolbar({ editor, onImageUpload }: EditorToolbarProps) {
+export function EditorToolbar({ editor, onImageUpload, onField }: EditorToolbarProps) {
   const [showHighlightPicker, setShowHighlightPicker] = useState(false);
 
   // 自定义弹窗状态
@@ -135,8 +136,8 @@ export function EditorToolbar({ editor, onImageUpload }: EditorToolbarProps) {
     },
     {
       items: [
-        { icon: <FileText className="w-4 h-4" />, label: "红头文件", action: () => cmd(editor).setRedHeader(), isActive: editor.isActive("redHeader") },
-        { icon: <Hash className="w-4 h-4" />, label: "发文字号", action: () => cmd(editor).setDocNumber(), isActive: editor.isActive("docNumber") },
+        { icon: <FileText className="w-4 h-4" />, label: "红头文件", action: () => onField ? onField("redHeader") : cmd(editor).setRedHeader(), isActive: editor.isActive("redHeader") },
+        { icon: <Hash className="w-4 h-4" />, label: "发文字号", action: () => onField ? onField("docNumber") : cmd(editor).setDocNumber(), isActive: editor.isActive("docNumber") },
         { icon: <Stamp className="w-4 h-4" />, label: "印章", action: promptSeal, isActive: editor.isActive("seal") },
       ],
     },
@@ -160,7 +161,7 @@ export function EditorToolbar({ editor, onImageUpload }: EditorToolbarProps) {
 
   return (
     <>
-    <div className="bg-white border-b border-gray-200 px-4 py-2 flex items-center gap-1 flex-wrap">
+    <div className="ink-format bg-white border-b border-gray-200 px-4 py-2 flex items-center gap-1 flex-wrap">
       {groups.map((group, gi) => (
         <div key={gi} className="flex items-center gap-0.5 relative">
           {gi > 0 && <span className="w-px h-5 bg-gray-200 mx-1" />}

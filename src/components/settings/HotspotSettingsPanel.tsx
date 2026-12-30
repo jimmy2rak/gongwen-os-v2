@@ -4,7 +4,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Pencil, X, Check, Globe, Terminal, FileCode, RefreshCw, Code2, Copy, Download } from "lucide-react";
+import { Plus, Trash2, Pencil, X, Check, Globe, Terminal, FileCode, RefreshCw, Code2, Copy, Download } from "@/components/ui/icons";
 import { CustomDialog } from "@/components/ui/CustomDialog";
 import { generateCrawlerScript, RMRB_PRESET, type CrawlerConfig } from "@/lib/crawler-generator";
 
@@ -207,7 +207,7 @@ export default function HotspotSettingsPanel() {
       {/* 操作按钮 */}
       <div className="flex items-center gap-2">
         <button onClick={copyPythonCmd}
-          className="flex items-center gap-1 px-3 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/80">
+          className="flex items-center gap-1 px-3 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/80">
           {copyOk ? <Check className="w-3 h-3" /> : <Terminal className="w-3 h-3" />}
           {copyOk ? "已复制" : "一键复制 Python 命令"}
         </button>
@@ -226,10 +226,10 @@ export default function HotspotSettingsPanel() {
       </div>
 
       {/* ── 爬虫代码生成器 ── */}
-      <div className="mt-6 border border-dashed border-[#163f3a]/30 rounded-xl p-5 bg-[#f6f4ef]">
+      <div className="mt-6 border border-dashed border-seal/30 rounded-xl p-5 bg-stock">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Code2 className="w-4 h-4 text-[#163f3a]" />
+            <Code2 className="w-4 h-4 text-seal" />
             <h4 className="text-sm font-medium text-gray-800">生成专属爬虫脚本</h4>
             <span className="text-[10px] text-gray-400">输入网站即可一键生成可运行 Python</span>
           </div>
@@ -295,7 +295,7 @@ export default function HotspotSettingsPanel() {
 
         <div className="flex items-center gap-2 mt-3">
           <button onClick={handleGenerate} disabled={!genForm.siteName.trim() || !genForm.layoutUrl.trim()}
-            className="px-4 py-1.5 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/80 disabled:bg-gray-300">
+            className="px-4 py-1.5 text-xs bg-seal text-white rounded-lg hover:bg-seal/80 disabled:bg-gray-300">
             生成脚本
           </button>
           {genCode && (

@@ -24,6 +24,9 @@ import { RedHeader } from "./extensions/RedHeader";
 import { DocNumber } from "./extensions/DocNumber";
 import { Seal } from "./extensions/Seal";
 import { DocTitle } from "./extensions/DocTitle";
+import { officialLayout } from "@/lib/official-layout";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { useEffect, useRef } from "react";
 import type { Editor } from "@tiptap/react";
 import type { DocMetaInfo } from "@/types";
@@ -33,6 +36,7 @@ import { useEditorStore } from "@/stores/editor.store";
 import "./editor.css";
 
 interface DocEditorProps {
+  title?: string;
   content?: string;
   onChange?: (html: string) => void;
   editable?: boolean;
@@ -49,6 +53,7 @@ function templateMarkdownToHtml(md: string): string {
 }
 
 export function DocEditor({
+  title = "",
   content = "",
   onChange,
   editable = true,
@@ -168,6 +173,45 @@ export function DocEditor({
     };
   }, []);
 
+  const layout = officialLayout(docMode, meta, title, content);
+  const legacyCount = layout?.legacyCount || 0;
+  const recipient = layout?.recipientText;
+  const replaceOpening = layout?.replaceOpening;
+  // 由视图层挂载主送，避免模式切换写入正文、污染撤销历史或重复保存。
+  useEffect(() => {
+    if (!editor || (!recipient && !legacyCount)) return;
+    const key = new PluginKey("officialRecipient");
+    editor.registerPlugin(new Plugin({
+      key,
+      props: {
+        decorations({ doc }) {
+          let pos = 0;
+          const nodes: Decoration[] = [];
+          for (let i = 0; i < legacyCount; i++) {
+            const node = doc.nodeAt(pos);
+            if (!node || !(node.type.name === "redHeader" || node.firstChild?.type.name === "docNumber")) break;
+            nodes.push(Decoration.node(pos, pos + node.nodeSize, { class: "gw-replaced" }));
+            pos += node.nodeSize;
+          }
+          const heading = doc.nodeAt(pos);
+          if (heading?.type.name === "docTitle") pos += heading.nodeSize;
+          if (recipient) nodes.push(Decoration.widget(pos, () => {
+            const el = document.createElement("div");
+            el.className = "gw-recipient";
+            el.textContent = recipient;
+            return el;
+          }, { side: -1 }));
+          const next = doc.nodeAt(pos);
+          if (replaceOpening && next?.type.name === "paragraph") {
+            nodes.push(Decoration.node(pos, pos + next.nodeSize, { class: "gw-replaced" }));
+          }
+          return DecorationSet.create(doc, nodes);
+        },
+      },
+    }));
+    return () => { if (!editor.isDestroyed) editor.unregisterPlugin(key); };
+  }, [editor, recipient, replaceOpening, legacyCount]);
+
   if (!editor) {
     return (
       <div className="text-center text-gray-400 text-sm py-8">
@@ -183,10 +227,24 @@ export function DocEditor({
     <div className={`doc-mode-${docMode}`}>
       <div className="document-editor">
         <div className="document-page">
-          <EditorContent editor={editor} />
+          {layout && <>
+            {docMode === "official" && !layout.header ? (
+              <div className="gw-empty">
+                <button type="button" onClick={() => {
+                  const toggle = document.getElementById("gw-info-toggle");
+                  if (toggle?.getAttribute("aria-expanded") === "false") toggle.click();
+                  requestAnimationFrame(() => document.getElementById("redHeader")?.focus());
+                }}>填写红头或发文机关</button>
+              </div>
+            ) : null}
+            <div dangerouslySetInnerHTML={{ __html: layout.top }} />
+            {layout.fallback && <div className="gw-title">{layout.fallback}</div>}
+          </>}
+          <EditorContent editor={editor} className={layout?.salutation ? "gw-addressed" : undefined} />
+          {layout && <div dangerouslySetInnerHTML={{ __html: layout.bottom }} />}
 
           {/* 版记自动渲染 */}
-          {hasBanji && (
+          {!layout && hasBanji && (
             <div className="de-banji-preview">
               <div className="de-banji-line"></div>
               <div className="de-banji-row">

@@ -5,7 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Pencil, X, FileText, Check } from "lucide-react";
+import { Plus, Trash2, Pencil, X, FileText, Check } from "@/components/ui/icons";
 import { CustomDialog } from "@/components/ui/CustomDialog";
 import {
   getGlobalSkills,
@@ -190,7 +190,7 @@ export default function GlobalSkillPanel() {
         {list.map((s) => {
           const isActive = activeIds.has(s.id);
           return (
-            <div key={s.id} className={`p-3 rounded-xl border ${isActive ? "border-[#163f3a]/20 bg-[#163f3a]/5" : "border-gray-200 bg-white"}`}>
+            <div key={s.id} className={`p-3 rounded-xl border ${isActive ? "border-seal/20 bg-seal/5" : "border-gray-200 bg-white"}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -199,7 +199,7 @@ export default function GlobalSkillPanel() {
                       onClick={() => { toggleActive(s.id); refresh(); }}
                       title={isActive ? "取消当前" : "设为当前使用的 Skill"}
                       className={`flex items-center justify-center w-4 h-4 rounded border transition-colors flex-shrink-0 ${
-                        isActive ? "bg-[#163f3a] border-[#163f3a] text-white" : "border-gray-300 hover:border-[#163f3a]/40"
+                        isActive ? "bg-seal border-seal text-white" : "border-gray-300 hover:border-seal/40"
                       }`}
                     >
                       {isActive && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
@@ -207,7 +207,7 @@ export default function GlobalSkillPanel() {
                     <span className="text-sm font-medium text-gray-800 truncate">{s.name}</span>
                     <span className="text-[10px] text-blue-500 bg-blue-50 px-1.5 py-0.5 rounded">{s.category}</span>
                     {isActive && (
-                      <span className="text-[9px] text-white bg-[#163f3a] px-1.5 py-0.5 rounded">当前</span>
+                      <span className="text-[9px] text-white bg-seal px-1.5 py-0.5 rounded">当前</span>
                     )}
                   </div>
                   <p className="text-xs text-gray-500 mt-1 line-clamp-2 whitespace-pre-wrap">{s.content}</p>
@@ -259,11 +259,11 @@ export default function GlobalSkillPanel() {
           <div className="flex items-center justify-between mt-4">
             <div className="flex items-center gap-2">
               <button onClick={() => { setEditMode("md"); setForm({ ...form, content: jsonToMd(form.content) }); }}
-                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "md" ? "bg-[#163f3a] text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
+                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "md" ? "bg-seal text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
                 MD 纯文本
               </button>
               <button onClick={() => { setEditMode("json"); setForm({ ...form, content: mdToJson(form.content) }); }}
-                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "json" ? "bg-[#163f3a] text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
+                className={`px-3 py-1 text-[11px] rounded transition-colors ${editMode === "json" ? "bg-seal text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
                 JSON 编辑
               </button>
             </div>
@@ -285,7 +285,7 @@ export default function GlobalSkillPanel() {
               <span className="text-xs text-gray-500">
                 Markdown 格式（每行一条规则，自动编号）
                 <button onClick={() => setForm({ ...form, content: "1. 正文一律使用第三人称客观表述\n2. 政策表述需与现行法规一致\n3. 避免情绪化语言和主观臆断" })}
-                  className="ml-2 text-[#163f3a] hover:underline text-[10px]">插入示例</button>
+                  className="ml-2 text-seal hover:underline text-[10px]">插入示例</button>
               </span>
               <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })}
                 rows={4}

@@ -6,7 +6,7 @@
 "use client";
 
 import { useRef, useState, useCallback } from "react";
-import { Loader2, FileText, Sparkles } from "lucide-react";
+import { Loader2, FileText, Sparkles } from "@/components/ui/icons";
 
 export interface MentionItem {
   id: string;
@@ -190,7 +190,7 @@ export function MentionInput({
                 }`}
               >
                 {dropdown.mode === "article" ? (
-                  <FileText className="w-3.5 h-3.5 text-[#163f3a] flex-shrink-0" />
+                  <FileText className="w-3.5 h-3.5 text-seal flex-shrink-0" />
                 ) : (
                   <Sparkles className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
                 )}

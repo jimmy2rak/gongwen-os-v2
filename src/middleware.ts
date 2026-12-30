@@ -37,7 +37,13 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // 公开路径直接放行
-  if (isPublicPath(pathname)) {
+  // 仅放行公开的品牌图标与公文字体，登录页也需要加载。
+  if (isPublicPath(pathname) || [
+    "/favicon.svg",
+    "/fonts/gov/FZXiaoBiaoSong.ttf",
+    "/fonts/gov/Fangsong_GB2312.ttf",
+    "/fonts/gov/Kaiti_GB2312.ttf",
+  ].includes(pathname)) {
     return NextResponse.next();
   }
 

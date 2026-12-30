@@ -12,7 +12,7 @@ import { getCategoryColor, getAllCategories } from "@/types";
 import {
   Search, FileText, Trash2, RotateCcw, Clock,
   CheckCircle, AlertCircle, X, AlertTriangle,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { cachedFetch, invalidateCache } from "@/lib/cache";
 
 interface TrashItem {
@@ -270,7 +270,7 @@ export default function TrashPage() {
 
   return (
     <DashboardLayout title="回收站">
-      <div className="p-4 md:p-6 max-w-6xl mx-auto">
+      <div className="ink-trash ink-section">
         {/* Toast */}
         {toast && (
           <div className={`fixed top-4 right-4 z-[100] flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-sm ${
@@ -348,30 +348,30 @@ export default function TrashPage() {
 
         {/* 表格 */}
         {!loading && !error && docs.length > 0 && (
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <div className="ink-bin overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-[#c9a55c]/10 bg-[#c9a55c]/[0.06]">
+                <tr className="border-b border-seal/10 bg-seal/[0.06]">
                   <th className="w-10 px-3 py-3">
                     <input type="checkbox" checked={selectAll} onChange={toggleSelectAll}
-                      className="w-4 h-4 rounded border-[#c9a55c]/30 text-[#c9a55c] focus:ring-[#c9a55c]/30 cursor-pointer" />
+                      className="w-4 h-4 rounded border-seal/30 text-seal focus:ring-seal/30 cursor-pointer" />
                   </th>
-                  <th className="text-left px-2 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider">标题</th>
-                  <th className="text-left px-2 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider hidden sm:table-cell">分类</th>
-                  <th className="text-center px-2 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider hidden md:table-cell">字数</th>
-                  <th className="text-left px-2 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider hidden lg:table-cell">创建时间</th>
-                  <th className="text-left px-2 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider hidden lg:table-cell">修改时间</th>
-                  <th className="text-left px-2 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider hidden xl:table-cell">审阅人</th>
-                  <th className="text-center px-2 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider">审阅状态</th>
-                  <th className="text-left px-2 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider hidden lg:table-cell">删除时间</th>
-                  <th className="text-right px-3 py-3 text-[11px] font-medium text-[#c9a55c] uppercase tracking-wider">操作</th>
+                  <th className="text-left px-2 py-3 text-[11px] font-medium text-seal uppercase tracking-wider">标题</th>
+                  <th className="text-left px-2 py-3 text-[11px] font-medium text-seal uppercase tracking-wider hidden sm:table-cell">分类</th>
+                  <th className="text-center px-2 py-3 text-[11px] font-medium text-seal uppercase tracking-wider hidden md:table-cell">字数</th>
+                  <th className="text-left px-2 py-3 text-[11px] font-medium text-seal uppercase tracking-wider hidden lg:table-cell">创建时间</th>
+                  <th className="text-left px-2 py-3 text-[11px] font-medium text-seal uppercase tracking-wider hidden lg:table-cell">修改时间</th>
+                  <th className="text-left px-2 py-3 text-[11px] font-medium text-seal uppercase tracking-wider hidden xl:table-cell">审阅人</th>
+                  <th className="text-center px-2 py-3 text-[11px] font-medium text-seal uppercase tracking-wider">审阅状态</th>
+                  <th className="text-left px-2 py-3 text-[11px] font-medium text-seal uppercase tracking-wider hidden lg:table-cell">删除时间</th>
+                  <th className="text-right px-3 py-3 text-[11px] font-medium text-seal uppercase tracking-wider">操作</th>
                 </tr>
               </thead>
               <tbody>
                 {docs.map((doc) => {
                   const isSelected = selected.has(doc.id);
                   return (
-                    <tr key={doc.id} className={`border-b border-gray-50 transition-colors ${isSelected ? "bg-amber-50/50" : "hover:bg-[#c9a55c]/[0.04]"}`}>
+                    <tr key={doc.id} className={`border-b border-gray-50 transition-colors ${isSelected ? "bg-amber-50/50" : "hover:bg-seal/[0.04]"}`}>
                       <td className="px-3 py-3">
                         <input type="checkbox" checked={isSelected} onChange={() => toggleSelect(doc.id)}
                           className="w-4 h-4 rounded border-gray-300 text-red-600 focus:ring-red-500 cursor-pointer" />

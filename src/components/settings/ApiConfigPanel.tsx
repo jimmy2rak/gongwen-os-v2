@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   KeyRound, Plus, Edit3, Trash2, ShieldCheck, AlertCircle, CheckCircle, Power,
   Globe, Lock,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 interface ApiKeyItem {
   id: string;

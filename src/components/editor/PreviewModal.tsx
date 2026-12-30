@@ -6,8 +6,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { X, Printer, ExternalLink, AlertTriangle, Trash2, Quote as QuoteIcon } from "lucide-react";
-import { ExportMenu } from "./ExportMenu";
+import { X, Printer, ExternalLink, AlertTriangle, Trash2, Quote as QuoteIcon } from "@/components/ui/icons";
+import { officialLayout, type MetaInput } from "@/lib/official-layout";
+import { ExportMenu, printOfficial } from "./ExportMenu";
 import "@/components/editor/editor.css";
 import { useQuotations } from "@/lib/quotations/use-quotations";
 import { applyQuoteHighlights, locateAndFlash } from "@/lib/quotations/highlight";
@@ -20,7 +21,8 @@ interface PreviewModalProps {
   title: string;
   content: string;
   /** 预览模式（影响排版样式） */
-  docMode?: "simple" | "gb" | "official";
+  docMode?: string;
+  meta?: MetaInput;
   docId: string | null;
   /** 金句来源类型（默认 document） */
   sourceType?: string;
@@ -34,7 +36,7 @@ interface PreviewModalProps {
 }
 
 export function PreviewModal({
-  open, onClose, title, content, docMode = "simple", docId,
+  open, onClose, title, content, docMode = "simple", meta, docId,
   sourceType = "document", locateText,
   onFullEdit, hasUnsavedChanges, onSaveCurrent,
 }: PreviewModalProps) {
@@ -56,6 +58,8 @@ export function PreviewModal({
   }, [open, quotes, content, locateText]);
 
   if (!open) return null;
+
+  const layout = officialLayout(docMode, meta, title, content);
 
   // 全屏编辑点击处理
   const handleFullEdit = () => {
@@ -103,10 +107,18 @@ export function PreviewModal({
             <h2 className="text-sm font-medium text-gray-800 truncate max-w-[400px]">{title}</h2>
             <div className="flex items-center gap-1">
               {/* 导出按钮（复用 ExportMenu） */}
-              <ExportMenu title={title} content={content} size="md" />
+              <ExportMenu docMode={docMode} meta={meta} title={title} content={content} size="md" />
 
               {/* 打印 */}
-              <button onClick={() => window.print()} className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors" title="打印">
+              <button onClick={() => {
+                if (!layout) return window.print();
+                const popup = window.open("", "_blank");
+                if (popup) {
+                  printOfficial(popup, docMode, title, layout.html);
+                  popup.document.close();
+                  void popup.document.fonts.ready.then(() => popup.print());
+                }
+              }} className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors" title="打印">
                 <Printer className="w-4 h-4" />
               </button>
 
@@ -129,7 +141,7 @@ export function PreviewModal({
           </div>
 
           {/* 内容区 — 复用编辑器样式 */}
-          <div className="flex-1 overflow-auto p-8 bg-gray-100">
+          <div className="ink-paper flex-1 overflow-auto md:p-8 bg-gray-100">
             <div className={`doc-mode-${docMode}`}>
               <div className="document-editor">
                 <div className="document-page">
@@ -140,7 +152,7 @@ export function PreviewModal({
                     data-gw-source-type={sourceType}
                     data-gw-source-id={docId || ""}
                     data-gw-source-title={title}
-                    dangerouslySetInnerHTML={{ __html: content }}
+                    dangerouslySetInnerHTML={{ __html: layout?.html ?? content }}
                   />
                 </div>
               </div>

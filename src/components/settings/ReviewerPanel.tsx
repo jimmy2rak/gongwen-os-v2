@@ -5,7 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Pencil, X, UserCheck, Building2, Users, AlertTriangle } from "lucide-react";
+import { Plus, Trash2, Pencil, X, UserCheck, Building2, Users, AlertTriangle } from "@/components/ui/icons";
 import { CustomDialog } from "@/components/ui/CustomDialog";
 import { useAuthStore } from "@/stores/auth.store";
 import { getCachedData, writePreload } from "@/lib/preload-cache";
@@ -217,8 +217,8 @@ export default function ReviewerPanel() {
       <div className="space-y-2">
         {list.map((r) => (
           <div key={r.id} className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200">
-            <div className="w-8 h-8 rounded-full bg-[#163f3a]/10 flex items-center justify-center flex-shrink-0">
-              <UserCheck className="w-4 h-4 text-[#163f3a]" />
+            <div className="w-8 h-8 rounded-full bg-seal/10 flex items-center justify-center flex-shrink-0">
+              <UserCheck className="w-4 h-4 text-seal" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-gray-800">{r.name}</p>
@@ -276,7 +276,7 @@ export default function ReviewerPanel() {
                     onKeyDown={(e) => { if (e.key === "Enter") confirmNewDept(); if (e.key === "Escape") setShowNewDeptInput(false); }}
                   />
                   <button onClick={confirmNewDept} disabled={!newDeptValue.trim()}
-                    className="px-2.5 py-1 text-xs bg-[#163f3a] text-white rounded-lg hover:bg-[#163f3a]/80 disabled:bg-gray-300">
+                    className="px-2.5 py-1 text-xs bg-seal text-white rounded-lg hover:bg-seal/80 disabled:bg-gray-300">
                     确定
                   </button>
                   <button onClick={() => setShowNewDeptInput(false)}
@@ -295,7 +295,7 @@ export default function ReviewerPanel() {
                   {departments.map((d) => (
                     <option key={d} value={d}>{d}</option>
                   ))}
-                  <option value="__new__" className="text-[#163f3a] font-medium">+ 新增部门</option>
+                  <option value="__new__" className="text-seal font-medium">+ 新增部门</option>
                 </select>
               )}
             </label>

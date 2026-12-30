@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Quote as QuoteIcon } from "lucide-react";
+import { Quote as QuoteIcon } from "@/components/ui/icons";
 import { AddQuoteDialog } from "./AddQuoteDialog";
 
 interface BubbleState {

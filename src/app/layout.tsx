@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   title: "公文 OS",
   description: "基于 AI 的智能公文写作与管理平台",
   icons: {
-    icon: "/favicon.svg",
+    icon: "/favicon.svg?v=3",
   },
 };
 

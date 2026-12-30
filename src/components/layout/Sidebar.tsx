@@ -1,8 +1,10 @@
 // ─── 侧边栏导航 ──────────────────────────────────
 // 左侧导航菜单，包含：公文编辑器、文档管理、模板管理、热点推送、系统设置
-// 顶部 logo 区域替换为「当前用户头像 + 昵称」，点击展开下拉（修改资料 / 退出登录）
+// 底部账户菜单显示「当前用户头像 + 昵称」，点击展开下拉（修改资料 / 退出登录）
 
 "use client";
+
+import { BrandMark } from "@/components/layout/BrandMark";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,7 +23,7 @@ import {
   ChevronDown,
   LogOut,
   UserCog,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { useAuthStore } from "@/stores/auth.store";
 import { proxyImageUrl } from "@/lib/image-proxy";
 import { useMenuVisibility } from "@/lib/menu-visibility";
@@ -61,7 +63,7 @@ function UserAvatar({ src, name, email }: { src?: string | null; name?: string |
   }
   const initial = (name || email || "?").trim().charAt(0).toUpperCase();
   return (
-    <div className="w-8 h-8 rounded-full bg-[#163f3a] text-white flex items-center justify-center text-xs font-medium flex-shrink-0">
+    <div className="w-8 h-8 rounded-full bg-seal text-white flex items-center justify-center text-xs font-medium flex-shrink-0">
       {initial}
     </div>
   );
@@ -108,11 +110,14 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
 
   return (
     <aside
-      className={`bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-200 ${
+      className={`bg-sidebar border-r border-sidebar-border flex flex-col shrink-0 transition-transform duration-200 ${
         collapsed ? "w-16" : "w-56"
       }`}
     >
-      {/* 用户身份区域（替代原 Logo 标题） */}
+      <div className="ink-brand">
+        <BrandMark size={32} />
+        {!collapsed && <strong>公文 OS</strong>}
+      </div>
       <div className="relative" ref={menuRef}>
         <button
           onClick={() => !collapsed && setMenuOpen((o) => !o)}
@@ -151,7 +156,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
       </div>
 
       {/* 导航菜单 */}
-      <nav className="flex-1 py-3 px-2 space-y-1">
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
         {navItems
           .filter((item) => !visibleIds || visibleIds.includes(item.id))
           .map((item) => {
@@ -166,9 +171,10 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
                 isActive
-                  ? "bg-[#163f3a]/10 text-[#163f3a] font-medium"
+                  ? "bg-seal/10 text-seal font-medium"
                   : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
               }`}
+              aria-current={isActive ? "page" : undefined}
               title={item.label}
             >
               <Icon className="w-5 h-5 flex-shrink-0" />
@@ -185,7 +191,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-xs text-sidebar-foreground/40 hover:text-[#163f3a] transition-colors group"
+            className="flex items-center gap-2 text-xs text-sidebar-foreground/40 hover:text-seal transition-colors group"
             title={`查看源代码（GitHub）· ${APP_VERSION}`}
           >
             <GitBranch className="w-3.5 h-3.5" />
@@ -195,7 +201,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-6 h-6 rounded-full bg-[#e7e2d8] flex items-center justify-center hover:bg-[#163f3a] group transition-colors"
+            className="w-6 h-6 rounded-full bg-rule flex items-center justify-center hover:bg-seal group transition-colors"
             title="GitHub 仓库"
           >
             {/* GitHub Octocat 简化图标 */}
@@ -206,5 +212,22 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         </div>
       )}
     </aside>
+  );
+}
+
+
+export function MobileNav() {
+  const pathname = usePathname();
+  const visible = useMenuVisibility((s) => s.visibleIds);
+  const shortcuts = ["/home", "/", "/documents", "/knowledge"];
+  return (
+    <nav aria-label="常用页面" className="ink-dock md:hidden">
+      {navItems.filter(({ id }) => shortcuts.includes(id) && (!visible || visible.includes(id)))
+        .map(({ id, href, label, icon: Icon }) => (
+          <Link key={id} href={href} aria-current={pathname === href ? "page" : undefined}>
+            <Icon size={19} />{label}
+          </Link>
+        ))}
+    </nav>
   );
 }

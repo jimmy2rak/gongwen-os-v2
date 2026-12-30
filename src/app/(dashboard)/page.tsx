@@ -21,7 +21,7 @@ import { markdownToGovDocHtml, looksLikeMarkdown } from "@/lib/markdown";
 import { sanitizeGovHtml } from "@/lib/sanitize-gov-html";
 import {
   Save, Download, ChevronDown, Plus, Clock, CheckCircle, AlertTriangle, FileText,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import type { Editor } from "@tiptap/react";
 import { ReviewDialog } from "@/components/editor/ReviewDialog";
 import { HistoryModal } from "@/components/editor/HistoryModal";
@@ -73,12 +73,13 @@ export default function HomePage() {
         localStorage.setItem(draftKey, JSON.stringify({
           title: store.title,
           content: store.content,
+          format: store.format, meta: store.meta,
           savedAt: Date.now(),
         }));
       }
     }, 30000);
     return () => clearInterval(interval);
-  }, [store.docId, store.title, store.content]);
+  }, [store.docId, store.title, store.content, store.format, store.meta]);
 
   // ─── 键盘快捷键（必须在 early return 前声明，避免 hooks 违反） ──
   const handleSaveRef = useRef<() => Promise<void>>(async () => {});
@@ -223,8 +224,8 @@ export default function HomePage() {
         title: localDraft.title || pendingInit.cloudData.title,
         content: localDraft.content || pendingInit.cloudData.content,
         category: pendingInit.cloudData.category,
-        format: pendingInit.cloudData.format,
-        meta: pendingInit.cloudData.meta,
+        format: localDraft.format ?? pendingInit.cloudData.format,
+        meta: localDraft.meta ?? pendingInit.cloudData.meta,
       });
       showDialog("已恢复", "已恢复本地草稿内容");
     } else {
@@ -402,6 +403,7 @@ export default function HomePage() {
 
   // ─── 头部工具栏按钮 ───────────────────────────
   const headerTitle = store.title?.trim() || store.category;
+  const [toolsOpen, setToolsOpen] = useState(false);
   const headerButtons = (
     <>
       <div className="flex items-center min-w-0 max-w-[220px]">
@@ -409,7 +411,7 @@ export default function HomePage() {
           type="text"
           value={store.title}
           onChange={(e) => store.setTitle(e.target.value)}
-          placeholder={store.category}
+          aria-label="文档标题" placeholder={store.category}
           className="text-xs font-medium text-gray-700 bg-transparent border-none outline-none truncate w-full px-1 py-0.5 rounded hover:bg-gray-100 focus:bg-gray-100 focus:ring-1 focus:ring-red-300"
           title={store.title}
         />
@@ -426,84 +428,93 @@ export default function HomePage() {
         <Plus className="w-3.5 h-3.5" />
       </button>
 
-      {/* 模式切换 */}
-      <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-        {([["simple", "简易"], ["gb", "国标"], ["official", "红头"]] as const).map(([mode, label]) => (
-          <button
-            key={mode}
-            onClick={() => store.setFormat(mode)}
-            className={`px-2.5 py-1 text-[11px] rounded-md transition-colors ${
-              store.format === mode
-                ? "bg-white text-red-600 shadow-sm font-medium"
-                : "text-gray-500 hover:text-gray-700"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <button className="ink-more" aria-expanded={toolsOpen} onClick={() => setToolsOpen(!toolsOpen)}>
+        工具 <ChevronDown size={14} />
+      </button>
+      <div className="ink-tools" data-open={toolsOpen}>
+        {/* 模式切换 */}
+        <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+          {([["simple", "简易"], ["gb", "国标"], ["official", "红头"]] as const).map(([mode, label]) => (
+            <button
+              key={mode}
+              aria-pressed={store.format === mode}
+              onClick={() => {
+                store.setFormat(mode);
+                setToolsOpen(false);
+                document.querySelector(".ink-writing .ink-paper")?.scrollTo(0, 0);
+              }}
+              className={`px-2.5 py-1 text-[11px] rounded-md transition-colors ${
+                store.format === mode
+                  ? "bg-white text-red-600 shadow-sm font-medium"
+                  : "text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-      {/* 模板切换 */}
-      <div className="relative">
+        {/* 模板切换 */}
+        <div className="relative">
+          <button
+            onClick={() => setShowTemplateMenu(!showTemplateMenu)}
+            className={`${HEADER_BUTTON_CLASS} bg-white border border-gray-200 text-gray-600 hover:bg-gray-50`}
+          >
+            <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: getCategoryColor(store.category) }} />
+            {store.category}
+            <ChevronDown className="w-3 h-3" />
+          </button>
+          {showTemplateMenu && (
+            <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50 max-h-64 overflow-auto">
+              {allCats.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => { store.setCategory(cat); setShowTemplateMenu(false); }}
+                  className={`w-full text-left px-3 py-1.5 text-sm hover:bg-gray-50 flex items-center gap-2 ${
+                    store.category === cat ? "text-red-600 font-medium" : "text-gray-600"
+                  }`}
+                >
+                  <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: getCategoryColor(cat) }} />
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <span className="w-px h-5 bg-gray-200" />
+
+        {/* 导出（复用 ExportMenu 组件） */}
+        <ExportMenu docMode={store.format} meta={store.meta} title={store.title} content={store.content} />
+
+        {/* 历史 */}
         <button
-          onClick={() => setShowTemplateMenu(!showTemplateMenu)}
+          onClick={() => {
+            if (!store.docId) {
+              showDialog("提示", "请先保存文档后再查看历史");
+              return;
+            }
+            setShowHistoryModal(true);
+          }}
           className={`${HEADER_BUTTON_CLASS} bg-white border border-gray-200 text-gray-600 hover:bg-gray-50`}
         >
-          <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: getCategoryColor(store.category) }} />
-          {store.category}
-          <ChevronDown className="w-3 h-3" />
+          <Clock className="w-3 h-3" /> 历史
         </button>
-        {showTemplateMenu && (
-          <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50 max-h-64 overflow-auto">
-            {allCats.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => { store.setCategory(cat); setShowTemplateMenu(false); }}
-                className={`w-full text-left px-3 py-1.5 text-sm hover:bg-gray-50 flex items-center gap-2 ${
-                  store.category === cat ? "text-red-600 font-medium" : "text-gray-600"
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: getCategoryColor(cat) }} />
-                {cat}
-              </button>
-            ))}
-          </div>
-        )}
+
+        {/* 审阅 */}
+        <button
+          onClick={() => {
+            if (!store.docId) {
+              showDialog("提示", "请先保存文档后再提交审阅");
+              return;
+            }
+            setShowReviewDialog(true);
+          }}
+          className={`${HEADER_BUTTON_CLASS} bg-white border border-green-300 text-green-600 hover:bg-green-50`}
+        >
+          <CheckCircle className="w-3 h-3" /> 审阅
+        </button>
       </div>
-
-      <span className="w-px h-5 bg-gray-200" />
-
-      {/* 导出（复用 ExportMenu 组件） */}
-      <ExportMenu title={store.title} content={store.content} />
-
-      {/* 历史 */}
-      <button
-        onClick={() => {
-          if (!store.docId) {
-            showDialog("提示", "请先保存文档后再查看历史");
-            return;
-          }
-          setShowHistoryModal(true);
-        }}
-        className={`${HEADER_BUTTON_CLASS} bg-white border border-gray-200 text-gray-600 hover:bg-gray-50`}
-      >
-        <Clock className="w-3 h-3" /> 历史
-      </button>
-
-      {/* 审阅 */}
-      <button
-        onClick={() => {
-          if (!store.docId) {
-            showDialog("提示", "请先保存文档后再提交审阅");
-            return;
-          }
-          setShowReviewDialog(true);
-        }}
-        className={`${HEADER_BUTTON_CLASS} bg-white border border-green-300 text-green-600 hover:bg-green-50`}
-      >
-        <CheckCircle className="w-3 h-3" /> 审阅
-      </button>
-
       {/* 保存 */}
       <button
         onClick={handleSave}
@@ -517,12 +528,17 @@ export default function HomePage() {
 
   return (
     <DashboardLayout title="" headerSlot={headerButtons}>
-      <div className="flex h-full">
+      <div className="ink-editor flex h-full">
         {/* 主编辑区域 */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="ink-writing flex-1 flex flex-col overflow-hidden">
           {/* 工具栏 */}
           <div className="flex-shrink-0">
             <EditorToolbar
+              onField={store.format === "simple" ? undefined : (field) => {
+                const toggle = document.getElementById("gw-info-toggle");
+                if (toggle?.getAttribute("aria-expanded") === "false") toggle.click();
+                requestAnimationFrame(() => document.getElementById(field)?.focus());
+              }}
               editor={editorRef.current}
               onImageUpload={() => {
                 const input = document.createElement("input");
@@ -553,7 +569,7 @@ export default function HomePage() {
           </div>
 
           {/* 编辑区（纸面） */}
-          <div className="flex-1 overflow-auto bg-gray-100">
+          <div className="ink-paper flex-1 overflow-auto">
             <div className="flex items-start justify-center py-4">
               <div className="w-full max-w-full md:max-w-[210mm]">
                 <DocEditor
@@ -561,6 +577,7 @@ export default function HomePage() {
                   onChange={store.setContent}
                   placeholder="开始撰写公文..."
                   docMode={store.format}
+                  title={store.title}
                   onEditorReady={handleEditorReady}
                   meta={store.meta}
                   onSelectionChange={handleSelectionChange}
@@ -713,10 +730,10 @@ export default function HomePage() {
             {/* 从 Word 文档导入（识别后编辑） */}
             <button
               onClick={() => { setShowDocxImport(true); }}
-              className="w-full p-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-[#163f3a]/40 hover:bg-[#163f3a]/5 transition-all flex items-center justify-center gap-3"
+              className="w-full p-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-seal/40 hover:bg-seal/5 transition-all flex items-center justify-center gap-3"
             >
-              <div className="w-10 h-10 rounded-full bg-[#163f3a]/10 flex items-center justify-center">
-                <FileText className="w-5 h-5 text-[#163f3a]" />
+              <div className="w-10 h-10 rounded-full bg-seal/10 flex items-center justify-center">
+                <FileText className="w-5 h-5 text-seal" />
               </div>
               <div className="text-left">
                 <div className="text-sm font-medium text-gray-700">从 Word 文档导入</div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Quote, X, Check, CheckSquare, Square, Plus } from "lucide-react";
+import { Quote, X, Check, CheckSquare, Square, Plus } from "@/components/ui/icons";
 import { useQuotations } from "@/lib/quotations/use-quotations";
 import { useQuoteCategories, categoryColor } from "@/lib/quotations/use-categories";
 

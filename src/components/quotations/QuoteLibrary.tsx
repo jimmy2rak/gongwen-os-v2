@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
 import {
   Quote as QuoteIcon, FileText, Trash2, MapPin, ChevronDown, ChevronRight,
   Sparkles, Tag, Plus, X, Loader2, Check, Settings2, Square, CheckSquare,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import type { Quote } from "@/lib/quotations/types";
 import { useQuoteCategories, categoryColor } from "@/lib/quotations/use-categories";
 
@@ -238,7 +238,7 @@ export function QuoteLibrary({
           {groups.map((g) => {
             const isCollapsed = !!collapsed[g.key];
             return (
-              <div key={g.key} className="bg-white rounded-xl border border-[#e7e2d8] overflow-hidden">
+              <div key={g.key} className="bg-white rounded-xl border border-rule overflow-hidden">
                 {/* 一级文章展开菜单 */}
                 <button onClick={() => toggleGroup(g.key)}
                   className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-amber-50/40 transition-colors text-left">
@@ -252,7 +252,7 @@ export function QuoteLibrary({
                 {!isCollapsed && (
                   <div className="divide-y divide-gray-50 border-t border-gray-100">
                     {g.items.map((q) => (
-                      <div key={q.id} className="flex items-start gap-3 px-3 py-2.5 hover:bg-gray-50/60 transition-colors group">
+                      <div key={q.id} className="flex items-start gap-2 px-3 py-1.5 hover:bg-gray-50/60 transition-colors group">
                         <div className="w-1 self-stretch rounded-full flex-shrink-0 bg-amber-400" />
                         <div className="flex-1 min-w-0">
                           <div className="text-sm text-gray-800 leading-relaxed cursor-pointer line-clamp-2"
@@ -285,7 +285,7 @@ export function QuoteLibrary({
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
                           <button onClick={() => onLocate(q)} title="定位原文档"
-                            className="p-1.5 rounded text-gray-400 hover:text-[#163f3a] hover:bg-[#163f3a]/5">
+                            className="p-1.5 rounded text-gray-400 hover:text-seal hover:bg-seal/5">
                             <MapPin className="w-3.5 h-3.5" />
                           </button>
                           <button onClick={() => onDelete(q.id)} title="删除金句"

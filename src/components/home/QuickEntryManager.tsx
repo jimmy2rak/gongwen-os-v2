@@ -5,7 +5,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, ChevronUp, ChevronDown, Check, RotateCcw } from "lucide-react";
+import { X, ChevronUp, ChevronDown, Check, RotateCcw } from "@/components/ui/icons";
 import { QUICK_ENTRY_CATALOG, DEFAULT_QUICK_ENTRIES } from "@/lib/quick-entries";
 
 interface Props {
@@ -92,7 +92,7 @@ export function QuickEntryManager({ value, onSave, onClose }: Props) {
                 <button
                   onClick={() => toggle(id)}
                   className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 transition-colors ${
-                    isVis ? "bg-[#163f3a] text-white" : "bg-white border border-gray-300 text-transparent"
+                    isVis ? "bg-seal text-white" : "bg-white border border-gray-300 text-transparent"
                   }`}
                   title={isVis ? "点击隐藏" : "点击显示"}
                 >
@@ -129,7 +129,7 @@ export function QuickEntryManager({ value, onSave, onClose }: Props) {
             取消
           </button>
           <button onClick={save}
-            className="flex-1 px-4 py-2.5 text-xs bg-[#163f3a] text-white rounded-xl hover:bg-[#163f3a]/85">
+            className="flex-1 px-4 py-2.5 text-xs bg-seal text-white rounded-xl hover:bg-seal/85">
             保存
           </button>
         </div>

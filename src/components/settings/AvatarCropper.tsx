@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { proxyImageUrl } from "@/lib/image-proxy";
-import { RotateCcw, Check, X } from "lucide-react";
+import { RotateCcw, Check, X } from "@/components/ui/icons";
 
 const VIEWPORT = 280; // 裁剪视口显示尺寸（CSS px，正方形）
 const OUTPUT = 240; // 导出头像像素尺寸（PNG，圆形裁剪）
@@ -186,7 +186,7 @@ export default function AvatarCropper({
                 step={0.01}
                 value={scale}
                 onChange={(e) => setScale(Number(e.target.value))}
-                className="flex-1 accent-[#163f3a]"
+                className="flex-1 accent-seal"
               />
               <button
                 onClick={() => {
@@ -212,7 +212,7 @@ export default function AvatarCropper({
           <button
             onClick={handleCrop}
             disabled={loadErr}
-            className="px-4 py-2 text-sm bg-[#163f3a] hover:bg-[#0f2d2a] text-white rounded-lg disabled:bg-gray-300 flex items-center gap-1.5"
+            className="px-4 py-2 text-sm bg-seal hover:bg-seal-deep text-white rounded-lg disabled:bg-gray-300 flex items-center gap-1.5"
           >
             <Check className="w-4 h-4" /> 使用此头像
           </button>

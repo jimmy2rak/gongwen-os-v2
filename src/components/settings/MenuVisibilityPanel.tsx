@@ -5,7 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RotateCcw, Check, AlertCircle } from "lucide-react";
+import { RotateCcw, Check, AlertCircle } from "@/components/ui/icons";
 import { MENU_TREE, DEFAULT_MENU_VISIBLE, type MenuNode } from "@/lib/menu-catalog";
 import { useMenuVisibility } from "@/lib/menu-visibility";
 
@@ -18,7 +18,7 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: () =
       aria-label={label}
       onClick={onChange}
       className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
-        checked ? "bg-[#163f3a]" : "bg-gray-300"
+        checked ? "bg-seal" : "bg-gray-300"
       }`}
     >
       <span
@@ -128,7 +128,7 @@ export default function MenuVisibilityPanel() {
                 <span className="text-[13px] font-medium text-gray-700">{group.label}</span>
                 <button
                   onClick={() => toggleGroup(group, !allOn)}
-                  className="text-[11px] px-2 py-0.5 rounded text-gray-400 hover:text-[#163f3a] hover:bg-[#163f3a]/5 transition-colors"
+                  className="text-[11px] px-2 py-0.5 rounded text-gray-400 hover:text-seal hover:bg-seal/5 transition-colors"
                 >
                   {allOn ? "全部隐藏" : "全部显示"}
                 </button>
@@ -160,7 +160,7 @@ export default function MenuVisibilityPanel() {
         <div
           className={`mt-4 flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg ${
             msg.type === "success"
-              ? "text-[#163f3a] bg-[#163f3a]/8 border border-[#163f3a]/15"
+              ? "text-seal bg-seal/8 border border-seal/15"
               : "text-red-600 bg-red-50 border border-red-100"
           }`}
         >
@@ -175,7 +175,7 @@ export default function MenuVisibilityPanel() {
         <button
           onClick={save}
           disabled={saving || !initialized}
-          className="px-5 py-2.5 text-sm bg-[#163f3a] text-white rounded-xl hover:bg-[#163f3a]/85 disabled:opacity-50"
+          className="px-5 py-2.5 text-sm bg-seal text-white rounded-xl hover:bg-seal/85 disabled:opacity-50"
         >
           {saving ? "保存中…" : "保存"}
         </button>

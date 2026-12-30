@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import {
   Shield, Users, User as UserIcon, ChevronDown, ChevronUp,
   Check, X, Loader2, Crown, UserCog, AlertCircle,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 interface PermissionDef {
   id: string;
@@ -297,7 +297,7 @@ export default function UserAdminPanel() {
                                     checked={checked}
                                     disabled={isSaving}
                                     onChange={() => toggleDraftPerm(p.id)}
-                                    className="mt-0.5 w-3.5 h-3.5 rounded border-gray-300 text-[#163f3a] focus:ring-[#163f3a]/30"
+                                    className="mt-0.5 w-3.5 h-3.5 rounded border-gray-300 text-seal focus:ring-seal/30"
                                   />
                                   <div className="flex-1 min-w-0">
                                     <div className="text-xs text-gray-700">{p.label}</div>
@@ -321,7 +321,7 @@ export default function UserAdminPanel() {
                         <button
                           onClick={() => saveDraft(u)}
                           disabled={isSaving}
-                          className="inline-flex items-center gap-1.5 text-[11px] text-white bg-[#163f3a] hover:bg-[#0f2e2a] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 text-[11px] text-white bg-seal hover:bg-seal-deep px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
                         >
                           {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                           保存
@@ -386,7 +386,7 @@ export default function UserAdminPanel() {
           onClick={() => setShowGuide(!showGuide)}
           className="flex items-center gap-2 w-full text-left px-3 py-2.5 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
         >
-          <Shield className="w-4 h-4 text-[#163f3a]" />
+          <Shield className="w-4 h-4 text-seal" />
           <span className="text-xs font-medium text-gray-700 flex-1">数据库身份变更指南（超管 / 管理员 标识符）</span>
           {showGuide ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
         </button>

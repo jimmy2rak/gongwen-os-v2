@@ -13,7 +13,7 @@ import { buildGlobalContext } from "@/lib/ai/context";
 import { getGlobalSkills } from "@/lib/global-skill-store";
 import { MentionInput, type MentionItem } from "@/components/ai/MentionInput";
 import { AddQuoteDialog } from "@/components/quotations/AddQuoteDialog";
-import { Sparkles, Send, Copy, CornerDownLeft, Replace, X, RefreshCw, AlertCircle, Settings, ChevronDown, ChevronRight, ChevronLeft, Check, Quote, FileText } from "lucide-react";
+import { Sparkles, Send, Copy, CornerDownLeft, Replace, X, RefreshCw, AlertCircle, Settings, ChevronDown, ChevronRight, ChevronLeft, Check, Quote, FileText } from "@/components/ui/icons";
 
 interface ModelOption {
   provider: string;
@@ -352,7 +352,7 @@ export function AiAssistant({ editor }: { editor: Editor | null }) {
   return (
     <>
       {open ? (
-      <div className={panelClass}>
+      <div className={`ink-ai ${panelClass}`}>
       {/* 头部 */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
         <span className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
@@ -532,8 +532,8 @@ export function AiAssistant({ editor }: { editor: Editor | null }) {
       <div className="px-3 py-2 border-t border-gray-200">
         {/* 已选文本指示条：焦点移到 Chatbox 时仍保留，可一键清除 */}
         {selectedText.trim() ? (
-          <div className="flex items-center gap-1.5 px-2 py-1.5 mb-2 rounded-lg bg-[#163f3a]/8 border border-[#163f3a]/15">
-            <Quote className="w-3.5 h-3.5 text-[#163f3a] flex-shrink-0" />
+          <div className="flex items-center gap-1.5 px-2 py-1.5 mb-2 rounded-lg bg-seal/8 border border-seal/15">
+            <Quote className="w-3.5 h-3.5 text-seal flex-shrink-0" />
             <span className="text-[11px] text-gray-600 truncate flex-1">
               已选 {selectedText.length} 字：{selectedText.slice(0, 36)}{selectedText.length > 36 ? "…" : ""}
             </span>
@@ -553,7 +553,7 @@ export function AiAssistant({ editor }: { editor: Editor | null }) {
         {/* @ 引用的文章 chips */}
         {selectedArticleIds.size > 0 && (
           <div className="flex items-center gap-1 mb-2">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded-full bg-[#163f3a]/10 text-[#163f3a]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded-full bg-seal/10 text-seal">
               <FileText className="w-2.5 h-2.5" /> 已引用 {selectedArticleIds.size} 篇文章
               <button onClick={() => setSelectedArticleIds(new Set())} title="清除引用" className="hover:text-red-600">
                 <X className="w-2.5 h-2.5" />
@@ -638,7 +638,7 @@ export function AiAssistant({ editor }: { editor: Editor | null }) {
         <button
           onClick={() => setMobileOpen(true)}
           title="AI 公文助手"
-          className="md:hidden fixed bottom-4 right-4 z-40 w-12 h-12 rounded-full bg-red-600 text-white shadow-lg flex items-center justify-center active:scale-95 transition-transform"
+          className="ink-ai-trigger md:hidden fixed bottom-4 right-4 z-40 w-12 h-12 rounded-full bg-red-600 text-white shadow-lg flex items-center justify-center active:scale-95 transition-transform"
         >
           <Sparkles className="w-6 h-6" />
         </button>

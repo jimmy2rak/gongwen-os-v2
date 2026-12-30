@@ -3,10 +3,12 @@
 
 "use client";
 
+import { BrandMark } from "@/components/layout/BrandMark";
+
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Lock, CheckCircle, AlertCircle } from "lucide-react";
+import { Lock, CheckCircle, AlertCircle } from "@/components/ui/icons";
 
 function ResetContent() {
   const router = useRouter();
@@ -45,7 +47,7 @@ function ResetContent() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="ink-auth min-h-screen flex items-center justify-center bg-gray-50">
         <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-gray-200 p-8 text-center">
           <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
           <h2 className="text-lg font-semibold text-gray-900 mb-2">密码已重置</h2>
@@ -60,13 +62,11 @@ function ResetContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="ink-auth min-h-screen flex items-center justify-center bg-gray-50">
       <div className="w-full max-w-sm">
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
           <div className="flex flex-col items-center mb-6">
-            <div className="w-12 h-12 rounded-xl bg-red-600 flex items-center justify-center mb-3">
-              <span className="text-xl font-bold text-white">公</span>
-            </div>
+            <BrandMark size={54} />
             <h2 className="text-lg font-semibold text-gray-900">设置新密码</h2>
             <p className="text-sm text-gray-500 mt-0.5">请输入新密码</p>
           </div>
@@ -111,7 +111,7 @@ function ResetContent() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="ink-auth min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-gray-500">加载中...</div>
       </div>
     }>

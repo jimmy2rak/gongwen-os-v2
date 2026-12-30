@@ -1,10 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./ink.css";
+@source not "../../Gongwen-Preview.html";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-seal: var(--seal);
+  --color-seal-deep: var(--seal-deep);
+  --color-stock: var(--stock);
+  --color-rule: var(--rule);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -48,18 +54,17 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ── pen-app 配色：将红色系整体映射为松绿，全站 UI 一致（仅视觉） ── */
-@theme {
-  --color-red-50: #eaf1ef;
-  --color-red-100: #d6e6e2;
-  --color-red-200: #b3d2cb;
-  --color-red-300: #7ba8a0;
-  --color-red-400: #4a837a;
-  --color-red-500: #2f6f66;
-  --color-red-600: #163f3a;
-  --color-red-700: #0f2e2a;
-  --color-red-800: #0c2622;
-  --color-red-900: #081a18;
+@theme inline {
+  --color-red-50: var(--tint);
+  --color-red-100: color-mix(in srgb,var(--seal) 16%,var(--sheet));
+  --color-red-200: color-mix(in srgb,var(--seal) 25%,var(--sheet));
+  --color-red-300: color-mix(in srgb,var(--seal) 38%,var(--sheet));
+  --color-red-400: color-mix(in srgb,var(--seal) 75%,var(--sheet));
+  --color-red-500: var(--seal);
+  --color-red-600: var(--seal);
+  --color-red-700: var(--seal-deep);
+  --color-red-800: var(--seal-deep);
+  --color-red-900: var(--ink);
 }
 
 :root {
@@ -73,74 +78,74 @@
   --font-heiti: "SimHei", "黑体", var(--font-noto-sans-sc), "PingFang SC", sans-serif;
   --font-kaiti: "KaiTi", "楷体_GB2312", "楷体", var(--font-noto-serif-sc), serif;
 
-  /* ── pen-app 暖米纸质风（仅视觉，不动逻辑） ── */
-  --background: #f6f4ef;          /* 暖米纸背景 */
-  --foreground: #2b2722;          /* 墨色文字 */
-  --card: #fffdfa;                /* 卡片米白 */
-  --card-foreground: #2b2722;
-  --popover: #fffdfa;
-  --popover-foreground: #2b2722;
-  --primary: #163f3a;             /* 松绿主色（pen-app） */
-  --primary-foreground: #f6f4ef;
-  --secondary: #efece4;
-  --secondary-foreground: #2b2722;
-  --muted: #efece4;
-  --muted-foreground: #8a8175;
-  --accent: #efece4;
-  --accent-foreground: #2b2722;
+  /* 页面、弹窗与表单共用纸墨色板 */
+  --background: var(--stock);          /* 暖米纸背景 */
+  --foreground: var(--ink);          /* 墨色文字 */
+  --card: var(--sheet);                /* 卡片米白 */
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--seal);
+  --primary-foreground: var(--stock);
+  --secondary: var(--wash);
+  --secondary-foreground: var(--ink);
+  --muted: var(--wash);
+  --muted-foreground: var(--quiet);
+  --accent: var(--wash);
+  --accent-foreground: var(--ink);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e7e2d8;              /* 暖灰描边 */
-  --input: #e7e2d8;
-  --ring: #c9a55c;                /* 暖金焦点环 */
+  --border: var(--rule);              /* 暖灰描边 */
+  --input: var(--rule);
+  --ring: var(--seal);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.875rem;             /* 14px 圆角 */
-  --sidebar: #fffdfa;
-  --sidebar-foreground: #2b2722;
-  --sidebar-primary: #163f3a;
-  --sidebar-primary-foreground: #f6f4ef;
-  --sidebar-accent: #efece4;
-  --sidebar-accent-foreground: #2b2722;
-  --sidebar-border: #e7e2d8;
-  --sidebar-ring: #c9a55c;
+  --radius: 0.45rem;
+  --sidebar: var(--sheet);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--seal);
+  --sidebar-primary-foreground: var(--stock);
+  --sidebar-accent: var(--wash);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--seal);
 }
 
 .dark {
-  /* 政务深色：墨绿底 + 暖灰文字，避免纯黑刺眼 */
-  --background: oklch(0.18 0.01 170);
+  /* 深色纸面 */
+  --background: var(--stock);
   --foreground: oklch(0.95 0.01 85);
-  --card: oklch(0.22 0.01 170);
+  --card: var(--sheet);
   --card-foreground: oklch(0.95 0.01 85);
-  --popover: oklch(0.22 0.01 170);
+  --popover: var(--sheet);
   --popover-foreground: oklch(0.95 0.01 85);
-  --primary: #c9a55c;             /* 暖金主色 */
-  --primary-foreground: #0f2e2a;
-  --secondary: oklch(0.26 0.01 170);
+  --primary: var(--seal);
+  --primary-foreground: var(--sheet);
+  --secondary: var(--wash);
   --secondary-foreground: oklch(0.92 0.01 85);
-  --muted: oklch(0.26 0.01 170);
+  --muted: var(--wash);
   --muted-foreground: oklch(0.65 0.01 85);
-  --accent: oklch(0.26 0.01 170);
+  --accent: var(--wash);
   --accent-foreground: oklch(0.92 0.01 85);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: #c9a55c;
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--seal);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.16 0.01 170);
+  --sidebar: var(--stock);
   --sidebar-foreground: oklch(0.92 0.01 85);
-  --sidebar-primary: #c9a55c;
-  --sidebar-primary-foreground: #0f2e2a;
-  --sidebar-accent: oklch(0.24 0.01 170);
+  --sidebar-primary: var(--seal);
+  --sidebar-primary-foreground: var(--sheet);
+  --sidebar-accent: var(--wash);
   --sidebar-accent-foreground: oklch(0.92 0.01 85);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: #c9a55c;
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--seal);
 }
 
 @layer base {
@@ -154,19 +159,19 @@
     @apply font-sans;
   }
   ::selection {
-    background-color: #c9a55c;
+    background-color: var(--seal);
     color: #fff;
   }
   ::-moz-selection {
-    background-color: #c9a55c;
+    background-color: var(--seal);
     color: #fff;
   }
   .dark ::selection {
-    background-color: #c9a55c;
+    background-color: var(--seal);
     color: #0f2e2a;
   }
   .dark ::-moz-selection {
-    background-color: #c9a55c;
+    background-color: var(--seal);
     color: #0f2e2a;
   }
 }
@@ -192,24 +197,8 @@
   color: var(--muted-foreground) !important;
 }
 .dark .border-gray-200,
-.dark .border-gray-100,
-.dark .border-\[\#e7e2d8\] {
+.dark .border-gray-100 {
   border-color: var(--border) !important;
-}
-.dark .bg-\[\#f6f4ef\] {
-  background-color: var(--secondary) !important;
-}
-.dark .bg-\[\#163f3a\]\/5 {
-  background-color: rgba(201, 165, 92, 0.1) !important;
-}
-.dark .bg-\[\#163f3a\]\/10 {
-  background-color: rgba(201, 165, 92, 0.15) !important;
-}
-.dark .text-\[\#163f3a\] {
-  color: #c9a55c !important;
-}
-.dark .hover\:bg-\[\#163f3a\]\/10:hover {
-  background-color: rgba(201, 165, 92, 0.15) !important;
 }
 .dark .bg-blue-50 {
   background-color: rgba(59, 130, 246, 0.15) !important;
@@ -255,33 +244,6 @@
 .dark .hover\:bg-gray-50:hover,
 .dark .hover\:bg-gray-100:hover {
   background-color: var(--accent) !important;
-}
-
-/* 侧边栏 active 状态在暗色下用亮金 */
-.dark aside .bg-\[\#163f3a\]\/10 {
-  background-color: rgba(201, 165, 92, 0.2) !important;
-}
-.dark aside .text-\[\#163f3a\] {
-  color: #c9a55c !important;
-}
-
-/* 按钮/主操作色统一为暖金 */
-.dark .bg-red-600,
-.dark .bg-red-700,
-.dark .bg-\[\#163f3a\] {
-  background-color: #c9a55c !important;
-}
-.dark .hover\:bg-red-700:hover,
-.dark .hover\:bg-\[\#163f3a\]\/80:hover,
-.dark .hover\:bg-\[\#163f3a\]:hover {
-  background-color: #b8944d !important;
-}
-.dark .text-red-50,
-.dark .text-\[\#f6f4ef\] {
-  color: #0f2e2a !important;
-}
-.dark .hover\:text-\[\#163f3a\]:hover {
-  color: #c9a55c !important;
 }
 
 /* 弹窗/浮层面板 */
@@ -337,14 +299,7 @@
   background-color: #b8944d !important;
 }
 .dark .ring-2 {
-  --tw-ring-color: rgba(201, 165, 92, 0.3) !important;
-}
-/* 模板管理侧栏 + 主面板 */
-.dark aside .border-\[\#e7e2d8\]\/50,
-.dark aside .border-\[\#e7e2d8\]\/60,
-.dark aside .border-\[\#e7e2d8\]\/40,
-.dark aside .divide-\[\#e7e2d8\]\/40 > * {
-  border-color: var(--border) !important;
+  --tw-ring-color: color-mix(in srgb, var(--seal) 30%, transparent) !important;
 }
 .dark aside .text-gray-600 {
   color: var(--muted-foreground) !important;
@@ -357,12 +312,6 @@
 }
 .dark aside .hover\:bg-white\/50:hover {
   background-color: var(--accent) !important;
-}
-.dark aside .bg-\[\#f6f4ef\] {
-  background-color: var(--sidebar) !important;
-}
-.dark main.bg-\[\#f6f4ef\] {
-  background-color: var(--background) !important;
 }
 /* 模板卡片内硬编码色 */
 .dark .dark\:bg-white,

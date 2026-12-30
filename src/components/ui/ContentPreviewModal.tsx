@@ -3,7 +3,7 @@
 
 "use client";
 
-import { X, FileText, Sparkles } from "lucide-react";
+import { X, FileText, Sparkles } from "@/components/ui/icons";
 
 interface PreviewData {
   title: string;

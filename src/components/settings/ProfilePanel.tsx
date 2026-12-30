@@ -5,7 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Star, Trash2, Pencil, Check, X } from "lucide-react";
+import { Plus, Star, Trash2, Pencil, Check, X } from "@/components/ui/icons";
 import { CustomDialog } from "@/components/ui/CustomDialog";
 import { useAuthStore } from "@/stores/auth.store";
 import { writePreload } from "@/lib/preload-cache";

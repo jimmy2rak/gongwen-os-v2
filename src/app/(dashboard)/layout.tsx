@@ -55,7 +55,7 @@ export default function DashboardPageLayout({
         <div className="text-sm text-gray-500">加载失败，可能是网络波动或服务启动中</div>
         <button
           onClick={() => fetchUser()}
-          className="px-4 py-2 text-sm bg-[#163f3a] text-white rounded-lg hover:bg-[#0f2e2a]"
+          className="px-4 py-2 text-sm bg-seal text-white rounded-lg hover:bg-seal-deep"
         >
           点击重试
         </button>

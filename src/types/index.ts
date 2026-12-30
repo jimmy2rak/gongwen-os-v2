@@ -3,6 +3,8 @@
 /** 公文元信息 */
 export interface DocMetaInfo {
   docMode: "gb" | "simple" | "official";
+  copyNumber?: string;  // 份号
+  signer?: string;      // 上行文签发人
   submitUnit: string;     // 发文机关
   submitDate: string;     // 成文日期
   docNumber: string;      // 发文字号
@@ -10,8 +12,8 @@ export interface DocMetaInfo {
   level: string;          // 紧急程度
   secrecy: string;        // 密级
   redHeader: string;      // 红头名称
-  issuingAuthority: string; // 版记第一行（印发机关）
-  recipient: string;      // 版记第二行（主送机关）
+  issuingAuthority: string; // 印发机关
+  recipient: string;      // 主送机关
   printDate: string;      // 印发日期
 }
 

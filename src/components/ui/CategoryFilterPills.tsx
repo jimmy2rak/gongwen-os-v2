@@ -37,12 +37,12 @@ export function CategoryFilterPills({
   };
 
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="ink-categories flex flex-wrap gap-1.5">
       <button
         onClick={() => onChange("")}
         className={`px-2.5 py-1 text-[11px] rounded-full transition-colors ${
           !active
-            ? "bg-[#163f3a] text-white"
+            ? "bg-seal text-white"
             : "bg-gray-100 text-gray-500 hover:bg-gray-200"
         }`}
       >

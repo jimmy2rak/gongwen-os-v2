@@ -99,7 +99,7 @@ export const useEditorStore = create<EditorStore>()(
 
       setCategory: (category) => set({ category, isDirty: true }),
 
-      setFormat: (format) => set({ format, meta: { ...DEFAULT_META, docMode: format } }),
+      setFormat: (format) => set(state => ({ format, meta: { ...state.meta, docMode: format }, isDirty: true })),
 
       setMeta: (meta) => set({ meta, isDirty: true }),
 
@@ -142,7 +142,7 @@ export const useEditorStore = create<EditorStore>()(
         content: data?.content || "",
         category: data?.category || "通知",
         format: (data?.format as "gb" | "simple" | "official") || "simple",
-        meta: data?.meta || DEFAULT_META,
+        meta: { ...DEFAULT_META, ...data?.meta, docMode: (data?.format as DocMetaInfo["docMode"]) || "simple" },
         docInitialized: true,
         isDirty: !data?.id, // 有 id 表示从数据库加载，不算脏
       }),

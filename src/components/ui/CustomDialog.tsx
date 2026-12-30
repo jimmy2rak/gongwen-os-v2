@@ -5,7 +5,7 @@
 //   "prompt"  — 带输入框（替代 prompt）
 
 import { useState } from "react";
-import { AlertCircle, AlertTriangle } from "lucide-react";
+import { AlertCircle, AlertTriangle } from "@/components/ui/icons";
 
 interface CustomDialogProps {
   open: boolean;

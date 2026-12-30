@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Sidebar } from "./Sidebar";
+import { Sidebar, MobileNav } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
 export function DashboardLayout({
@@ -25,6 +25,13 @@ export function DashboardLayout({
   );
   const pathname = usePathname();
 
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 767px)");
+    const sync = () => setSidebarCollapsed(mobile.matches);
+    mobile.addEventListener("change", sync);
+    return () => mobile.removeEventListener("change", sync);
+  }, []);
+
   // 移动端：路由切换后自动收起抽屉（桌面端 innerWidth>=768 不触发，零影响）
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -33,7 +40,7 @@ export function DashboardLayout({
   }, [pathname]);
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="ink-shell flex h-dvh overflow-hidden" data-page={pathname}>
       {/* 左侧导航 */}
       <Sidebar collapsed={sidebarCollapsed} />
 
@@ -58,6 +65,7 @@ export function DashboardLayout({
         <main className="flex-1 overflow-auto bg-background">
           {children}
         </main>
+        {pathname !== "/" && !pathname.startsWith("/documents/") && <MobileNav />}
       </div>
     </div>
   );

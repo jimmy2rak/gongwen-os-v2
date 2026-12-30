@@ -6,7 +6,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { UploadCloud, FileText, X, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { UploadCloud, FileText, X, Loader2, AlertCircle, CheckCircle2 } from "@/components/ui/icons";
 import {
   isAllowedFile,
   parseReferenceFile,

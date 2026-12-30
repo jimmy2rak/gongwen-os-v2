@@ -51,3 +51,10 @@ next-env.d.ts
 # python cache
 __pycache__/
 *.pyc
+
+# Local design review only
+/Gongwen-Preview.html
+/Gongwen-Preview.command
+/Gongwen-Dev.command
+/Gongwen-Global.bundle
+/src/app/(auth)/login/design-preview/

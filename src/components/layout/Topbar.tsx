@@ -3,7 +3,7 @@
 
 "use client";
 
-import { Menu, Home, Sun, Moon, Monitor } from "lucide-react";
+import { Menu, Home, Sun, Moon, Monitor } from "@/components/ui/icons";
 import { useState, useRef, useEffect, useCallback } from "react";
 
 type ThemeMode = "light" | "dark" | "auto";
@@ -79,6 +79,7 @@ export function Topbar({
       {/* 左侧：菜单按钮 + 标题 + 工具栏插槽 */}
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <button
+          aria-label="切换导航菜单"
           onClick={onToggleSidebar}
           className="touch-target p-1.5 rounded-lg hover:bg-sidebar-accent text-sidebar-foreground/60 flex-shrink-0"
         >
@@ -88,7 +89,7 @@ export function Topbar({
           <h1 className="text-sm font-medium text-sidebar-foreground flex-shrink-0">{title}</h1>
         ) : null}
         {headerSlot && (
-          <div className="flex items-center gap-2 min-w-0 flex-shrink overflow-x-auto md:overflow-visible whitespace-nowrap *:flex-shrink-0">
+          <div className="ink-actions flex items-center gap-2 min-w-0 flex-shrink overflow-x-auto md:overflow-visible whitespace-nowrap *:flex-shrink-0">
             {headerSlot}
           </div>
         )}

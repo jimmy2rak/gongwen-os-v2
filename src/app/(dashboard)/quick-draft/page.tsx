@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Wand2, PenLine, ListTree, User, ArrowRight, History } from "lucide-react";
+import { Wand2, PenLine, ListTree, User, ArrowRight, History } from "@/components/ui/icons";
 import { getDefaultProfile, type Profile } from "@/lib/profile-store";
 import { getTasks } from "@/lib/task-store";
 
@@ -50,7 +50,7 @@ export default function QuickDraftHome() {
       </div>
 
       {/* 入口卡片 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div className="ink-start grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <Link
           href="/quick-draft/quick"
           className="p-5 rounded-xl border border-gray-200 bg-white hover:border-red-300 hover:shadow-md transition-all group"
