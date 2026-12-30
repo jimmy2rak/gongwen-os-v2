@@ -3,6 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DocumentSummary } from "@/components/ui/DocumentSummary";
 import Link from "next/link";
 import { Trash2, PenLine, ListTree, ExternalLink } from "@/components/ui/icons";
 import { getTasks, deleteTask, type GenTask } from "@/lib/task-store";
@@ -15,11 +16,24 @@ function fmt(ts: number) {
 }
 
 export default function TasksPage() {
+  const [documents, setDocuments] = useState<Map<string, string>>(new Map());
   const [tasks, setTasks] = useState<GenTask[]>([]);
   const [confirmDel, setConfirmDel] = useState<{ id: string } | null>(null);
 
   useEffect(() => {
-    setTasks(getTasks());
+    const saved = getTasks();
+    setTasks(saved);
+    const ids = new Set(saved.map(t => t.docId).filter(Boolean));
+    if (!ids.size) return;
+    const controller = new AbortController();
+    fetch("/api/documents?pageSize=100", { signal: controller.signal })
+      .then(res => res.json())
+      .then(result => {
+        if (!result.success) return;
+        const docs: { id: string; content: string }[] = result.data || [];
+        setDocuments(new Map(docs.filter(doc => ids.has(doc.id)).map(doc => [doc.id, doc.content])));
+      }).catch(() => {});
+    return () => controller.abort();
   }, []);
 
   const remove = (id: string) => {
@@ -46,6 +60,7 @@ export default function TasksPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm text-gray-800 truncate">{t.title}</div>
+                  {t.docId && <DocumentSummary title={t.title} content={documents.get(t.docId)} />}
                   <div className="text-[11px] text-gray-400 mt-0.5">
                     {t.kind === "quick" ? "出稿" : "大纲"} · {t.category} · {fmt(t.createdAt)}
                   </div>

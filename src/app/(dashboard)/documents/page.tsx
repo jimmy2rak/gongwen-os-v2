@@ -3,6 +3,8 @@
 
 "use client";
 
+import { DocumentSummary } from "@/components/ui/DocumentSummary";
+
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useAuthStore } from "@/stores/auth.store";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -567,6 +569,7 @@ export default function DocumentsPage() {
                           }}>
                           {doc.title}
                         </span>
+                        <DocumentSummary title={doc.title} content={doc.content} />
                       </td>
                       {/* 分类 */}
                       <td className="px-2 py-3 hidden sm:table-cell">

@@ -22,7 +22,7 @@ import {
   GitBranch,
   ChevronDown,
   LogOut,
-  UserCog,
+  UserCog, X,
 } from "@/components/ui/icons";
 import { useAuthStore } from "@/stores/auth.store";
 import { proxyImageUrl } from "@/lib/image-proxy";
@@ -218,16 +218,46 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
 
 export function MobileNav() {
   const pathname = usePathname();
-  const visible = useMenuVisibility((s) => s.visibleIds);
-  const shortcuts = ["/home", "/", "/documents", "/knowledge"];
+  const pinned = useMenuVisibility(s => s.mobileMenu);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const more = navItems.filter(item => !pinned.includes(item.id));
+  const active = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const close = () => sheet.current?.close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+
+  const link = ({id, href, label, icon: Icon}: typeof navItems[number]) => (
+    <Link key={id} href={href} aria-current={active(href) ? "page" : undefined} onClick={() => sheet.current?.close()}>
+      <Icon size={19} />{label}
+    </Link>
+  );
+
   return (
     <nav aria-label="常用页面" className="ink-dock md:hidden">
-      {navItems.filter(({ id }) => shortcuts.includes(id) && (!visible || visible.includes(id)))
-        .map(({ id, href, label, icon: Icon }) => (
-          <Link key={id} href={href} aria-current={pathname === href ? "page" : undefined}>
-            <Icon size={19} />{label}
-          </Link>
-        ))}
+      {pinned.map(id => navItems.find(item => item.id === id)).map(item => item && link(item))}
+      <button type="button" className="ink-dock-more" aria-haspopup="dialog" aria-expanded={open}
+        data-active={open || more.some(item => active(item.href))}
+        onClick={() => { sheet.current?.showModal(); setOpen(true); }}>
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          {[4,12,20].map(x => <circle key={x} cx={x} cy="12" r="2" />)}
+        </svg>
+        更多
+      </button>
+      <dialog ref={sheet} className="ink-more-sheet" aria-label="更多菜单" onClose={() => setOpen(false)}
+        onClick={event => { if (event.target === event.currentTarget) sheet.current?.close(); }}>
+        <div>
+          <div className="flex items-center justify-between">
+            <strong>更多</strong>
+            <button type="button" aria-label="关闭更多菜单" onClick={() => sheet.current?.close()}><X size={19} /></button>
+          </div>
+          <div className="ink-more-items">{more.map(link)}</div>
+        </div>
+      </dialog>
     </nav>
   );
 }

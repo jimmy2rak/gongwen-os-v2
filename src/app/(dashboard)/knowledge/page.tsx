@@ -5,6 +5,8 @@
 
 "use client";
 
+import { DocumentSummary } from "@/components/ui/DocumentSummary";
+
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
@@ -315,6 +317,7 @@ export default function KnowledgePage() {
                             {doc.category}
                           </span>
                         </div>
+                        <DocumentSummary title={doc.title} content={doc.content} />
                         <div className="flex items-center gap-3 mt-0.5 text-[10px] text-gray-400">
                           {doc.reviewedAt && (
                             <span className="flex items-center gap-1">

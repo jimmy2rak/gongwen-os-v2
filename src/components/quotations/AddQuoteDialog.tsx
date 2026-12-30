@@ -99,7 +99,7 @@ export function AddQuoteDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40" onClick={onClose}>
+    <div data-quote-dialog className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40" onClick={onClose}>
       <div
         className="bg-white rounded-2xl shadow-2xl w-[92vw] max-w-[460px] p-5"
         onClick={(e) => e.stopPropagation()}

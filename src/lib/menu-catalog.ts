@@ -61,3 +61,27 @@ export function isMenuVisible(visibleIds: string[] | null, id: string): boolean 
   if (!visibleIds) return true;
   return visibleIds.includes(id);
 }
+
+export const DEFAULT_DOCK = ["/home", "/", "/documents", "/knowledge"];
+export const DOCK_LIMIT = 4;
+
+export function dockItems(value: unknown): string[] {
+  if (!Array.isArray(value)) return [...DEFAULT_DOCK];
+  return [...new Set(value.filter((id): id is string =>
+    typeof id === "string" && DEFAULT_MENU_VISIBLE.includes(id)
+  ))].slice(0, DOCK_LIMIT);
+}
+
+// 旧版 menu_visibility 仅保存侧栏数组。新结构将底栏与侧栏独立保存。
+export function readMenuPreferences(raw: unknown) {
+  let value = raw;
+  if (typeof value === "string") {
+    try { value = JSON.parse(value); } catch { value = null; }
+  }
+  const prefs = value && typeof value === "object" && "sidebar" in value
+    ? value as { sidebar: unknown; dock?: unknown } : null;
+  const sidebar = prefs ? prefs.sidebar : value;
+  const menuVisibility = Array.isArray(sidebar) && (prefs || sidebar.length)
+    ? DEFAULT_MENU_VISIBLE.filter(id => sidebar.includes(id)) : DEFAULT_MENU_VISIBLE;
+  return { menuVisibility, mobileMenu: dockItems(prefs?.dock ?? DEFAULT_DOCK.filter(id => menuVisibility.includes(id))) };
+}

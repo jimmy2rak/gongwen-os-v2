@@ -2,6 +2,8 @@
 
 "use client";
 
+import { DocumentSummary } from "@/components/ui/DocumentSummary";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FileText, ExternalLink, Clock } from "@/components/ui/icons";
@@ -10,6 +12,7 @@ import { getCategoryColor } from "@/types";
 interface DocItem {
   id: string;
   title: string;
+  content?: string;
   category: string;
   updatedAt: number;
 }
@@ -60,6 +63,7 @@ export default function RecentPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-sm text-gray-800 truncate">{d.title}</div>
+                  <DocumentSummary title={d.title} content={d.content} />
                 <div className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: getCategoryColor(d.category) }} />
                   {d.category} · <Clock className="w-3 h-3" /> {fmt(d.updatedAt)}

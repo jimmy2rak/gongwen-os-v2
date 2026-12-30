@@ -3,6 +3,8 @@
 
 "use client";
 
+import { DocumentSummary } from "@/components/ui/DocumentSummary";
+
 import { useState, useEffect, useRef } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import Link from "next/link";
@@ -173,7 +175,7 @@ export default function HomePage() {
                   <Link key={doc.id} href={`/documents/${doc.id}`}
                     className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-50 transition-colors group">
                     <small aria-hidden="true">{String(index + 1).padStart(2, "0")}</small>
-                    <span className="text-xs text-gray-700 truncate flex-1">{doc.title}</span>
+                    <span className="min-w-0 flex-1">{doc.title}<DocumentSummary title={doc.title} content={doc.content} /></span>
                     <span className="text-[10px] text-gray-400">
                       {doc.updatedAt ? new Date(doc.updatedAt).toLocaleDateString("zh-CN") : ""}
                     </span>

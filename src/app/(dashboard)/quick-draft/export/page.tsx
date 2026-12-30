@@ -3,6 +3,8 @@
 
 "use client";
 
+import { DocumentSummary } from "@/components/ui/DocumentSummary";
+
 import { useEffect, useState } from "react";
 import { FileText, Download, History, Trash2, Clock, X } from "@/components/ui/icons";
 import { ExportMenu } from "@/components/editor/ExportMenu";
@@ -80,6 +82,7 @@ export default function ExportPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm text-gray-800 truncate">{d.title}</div>
+                    <DocumentSummary title={d.title} content={d.content} />
                     <div className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1">
                       <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: getCategoryColor(d.category) }} />
                       {d.category}
@@ -130,6 +133,7 @@ export default function ExportPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs text-gray-700 truncate">{r.title}</div>
+                    {r.docId && <DocumentSummary title={r.title} content={docs.find(d => d.id === r.docId)?.content} />}
                     <div className="flex items-center gap-2 text-[10px] text-gray-400 mt-0.5">
                       <span className="px-1 py-0.5 rounded bg-gray-100">{formatLabel(r.format)}</span>
                       <Clock className="w-2.5 h-2.5" />

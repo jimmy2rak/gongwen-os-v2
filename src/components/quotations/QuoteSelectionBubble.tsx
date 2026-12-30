@@ -15,7 +15,7 @@ interface BubbleState {
 
 // 全局选区气泡：在带 data-gw-article 的文章容器内选中文字时，浮出“添加金句”按钮。
 // 编辑器（contenteditable=true）由其自身的气泡菜单处理，这里自动跳过。
-export function QuoteSelectionBubble() {
+export function QuoteSelectionBubble({ onAdded }: { onAdded?: () => void }) {
   const [bubble, setBubble] = useState<BubbleState | null>(null);
   const [dialog, setDialog] = useState<{ text: string; sourceType: string; sourceId: string; sourceTitle: string } | null>(null);
   const bubbleRef = useRef<BubbleState | null>(null);
@@ -102,6 +102,7 @@ export function QuoteSelectionBubble() {
         <AddQuoteDialog
           open
           onClose={() => setDialog(null)}
+          onAdded={onAdded}
           defaultText={dialog.text}
           sourceType={dialog.sourceType}
           sourceId={dialog.sourceId}

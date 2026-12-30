@@ -5,8 +5,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RotateCcw, Check, AlertCircle } from "@/components/ui/icons";
-import { MENU_TREE, DEFAULT_MENU_VISIBLE, type MenuNode } from "@/lib/menu-catalog";
+import { RotateCcw, Check, AlertCircle, ChevronDown } from "@/components/ui/icons";
+import { MENU_TREE, DEFAULT_MENU_VISIBLE, DEFAULT_DOCK, DOCK_LIMIT, type MenuNode } from "@/lib/menu-catalog";
 import { useMenuVisibility } from "@/lib/menu-visibility";
 
 function Switch({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
@@ -23,7 +23,7 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: () =
     >
       <span
         className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-          checked ? "translate-x-4" : "translate-x-0.5"
+          checked ? "translate-x-[1.125rem]" : "translate-x-0.5"
         }`}
       />
     </button>
@@ -36,6 +36,8 @@ export default function MenuVisibilityPanel() {
 
   // 本地草稿：可见菜单 id 集合（打开时从全局状态初始化）
   const [draft, setDraft] = useState<Set<string>>(new Set(DEFAULT_MENU_VISIBLE));
+  const [dock, setDock] = useState(DEFAULT_DOCK);
+  const items = MENU_TREE.flatMap(group => group.children || []);
   const [initialized, setInitialized] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -43,7 +45,8 @@ export default function MenuVisibilityPanel() {
   useEffect(() => {
     load().then(() => {
       const st = useMenuVisibility.getState();
-      const ids = st.visibleIds && st.visibleIds.length ? st.visibleIds : DEFAULT_MENU_VISIBLE;
+      const ids = st.visibleIds ?? DEFAULT_MENU_VISIBLE;
+      setDock(st.mobileMenu);
       setDraft(new Set(ids));
       setInitialized(true);
     });
@@ -72,6 +75,7 @@ export default function MenuVisibilityPanel() {
   const reset = () => {
     setMsg(null);
     setDraft(new Set(DEFAULT_MENU_VISIBLE));
+    setDock(DEFAULT_DOCK);
   };
 
   const save = async () => {
@@ -81,13 +85,13 @@ export default function MenuVisibilityPanel() {
       const res = await fetch("/api/user/preferences", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ menuVisibility: Array.from(draft) }),
+        body: JSON.stringify({ menuVisibility: Array.from(draft), mobileMenu: dock }),
       });
       const b = await res.json();
       if (b.success) {
         const ids = Array.isArray(b.menuVisibility) && b.menuVisibility.length ? b.menuVisibility : Array.from(draft);
-        setVisible(ids);
-        setMsg({ type: "success", text: "已保存，侧边栏菜单已更新" });
+        setVisible(ids, b.mobileMenu ?? dock);
+        setMsg({ type: "success", text: "已保存，侧栏和小屏底栏已更新" });
       } else {
         setMsg({ type: "error", text: b.error?.message || "保存失败" });
       }
@@ -104,18 +108,48 @@ export default function MenuVisibilityPanel() {
         <div>
           <h3 className="text-sm font-semibold text-gray-800">菜单可见性</h3>
           <p className="text-xs text-gray-400 mt-1">
-            勾选需要在左侧导航栏显示的菜单。设置按当前账号独立保存，点击「保存」后生效。
+            侧栏与小屏底栏可分别设置，保存后按账号同步。
           </p>
         </div>
         <button
           onClick={reset}
           className="flex items-center gap-1 px-2 py-1.5 text-[11px] text-gray-500 hover:bg-gray-100 rounded-lg flex-shrink-0"
-          title="恢复默认（全部显示）"
+          title="恢复默认菜单"
         >
           <RotateCcw className="w-3.5 h-3.5" /> 默认
         </button>
       </div>
 
+      <div className="ink-dock-settings">
+        <h4>小尺寸菜单可见性</h4>
+        <p>按从左到右的顺序选择常驻入口，最多四个。其余入口自动放入「更多」。</p>
+        <div className="ink-dock-slots">
+          {Array.from({ length: DOCK_LIMIT }, (_, index) => (
+            <label key={index}>
+              <span aria-hidden="true">{index + 1}</span>
+              <select aria-label={`底栏第${index + 1}项`} value={dock[index] ?? ""}
+                onChange={event => {
+                  const id = event.target.value;
+                  const next = [...dock];
+                  const previous = next.indexOf(id);
+                  if (previous >= 0) next[previous] = next[index] || "";
+                  next[index] = id;
+                  setDock(next.filter(Boolean));
+                  setMsg(null);
+                }}>
+                <option value="">不常驻</option>
+                {items.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
+              </select>
+              <ChevronDown size={16} aria-hidden="true" />
+            </label>
+          ))}
+        </div>
+        <div className="ink-more-list">
+          <b>更多</b>
+          {items.filter(item => !dock.includes(item.id)).map(item => <span key={item.id}>{item.label}</span>)}
+        </div>
+      </div>
+      <h4 className="text-sm font-semibold mb-3">侧栏菜单可见性</h4>
       {/* 树状列表 */}
       <div className="space-y-4">
         {MENU_TREE.map((group) => {
@@ -155,10 +189,10 @@ export default function MenuVisibilityPanel() {
         })}
       </div>
 
-      {/* 提示 */}
+      <div className="ink-pref-save mt-5 flex items-center justify-end gap-2">
       {msg && (
         <div
-          className={`mt-4 flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg ${
+          role="status" className={`flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg ${
             msg.type === "success"
               ? "text-seal bg-seal/8 border border-seal/15"
               : "text-red-600 bg-red-50 border border-red-100"
@@ -171,11 +205,11 @@ export default function MenuVisibilityPanel() {
       )}
 
       {/* 保存 */}
-      <div className="mt-5 flex justify-end">
+
         <button
           onClick={save}
           disabled={saving || !initialized}
-          className="px-5 py-2.5 text-sm bg-seal text-white rounded-xl hover:bg-seal/85 disabled:opacity-50"
+          className="shrink-0 px-5 py-2.5 text-sm bg-seal text-white rounded-xl hover:bg-seal/85 disabled:opacity-50"
         >
           {saving ? "保存中…" : "保存"}
         </button>

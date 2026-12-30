@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { client } from "@/server/db";
 import { getServerUser } from "@/server/auth/guard";
+import { dockItems, readMenuPreferences, DEFAULT_MENU_VISIBLE } from "@/lib/menu-catalog";
 import { nanoid } from "nanoid";
 
 function safeParseArray(v: unknown): string[] | null {
@@ -31,8 +32,8 @@ export async function GET() {
     });
     const row = rows.rows[0] as any;
     const quickEntries = safeParseArray(row?.quick_entries);
-    const menuVisibility = safeParseArray(row?.menu_visibility);
-    return NextResponse.json({ success: true, quickEntries, menuVisibility });
+    const { menuVisibility, mobileMenu } = readMenuPreferences(row?.menu_visibility);
+    return NextResponse.json({ success: true, quickEntries, menuVisibility, mobileMenu });
   } catch (e) {
     console.error("[user/preferences GET] Error:", e);
     return NextResponse.json({ success: false, error: { message: "查询失败" } }, { status: 500 });
@@ -58,9 +59,10 @@ export async function PUT(req: NextRequest) {
     const quickEntries = Array.isArray(body.quickEntries)
       ? body.quickEntries.filter((x: any) => typeof x === "string")
       : safeParseArray(ex?.quick_entries) ?? [];
+    const previous = readMenuPreferences(ex?.menu_visibility);
     const menuVisibility = Array.isArray(body.menuVisibility)
-      ? body.menuVisibility.filter((x: any) => typeof x === "string")
-      : safeParseArray(ex?.menu_visibility);
+      ? DEFAULT_MENU_VISIBLE.filter(id => body.menuVisibility.includes(id)) : previous.menuVisibility;
+    const mobileMenu = Array.isArray(body.mobileMenu) ? dockItems(body.mobileMenu) : previous.mobileMenu;
 
     await client.execute({
       sql: `INSERT INTO user_preference (id, user_id, quick_entries, menu_visibility, updated_at)
@@ -73,11 +75,11 @@ export async function PUT(req: NextRequest) {
         `up${nanoid(12)}`,
         user.id,
         JSON.stringify(quickEntries),
-        menuVisibility ? JSON.stringify(menuVisibility) : null,
+        JSON.stringify({ sidebar: menuVisibility, dock: mobileMenu }),
         now,
       ],
     });
-    return NextResponse.json({ success: true, quickEntries, menuVisibility });
+    return NextResponse.json({ success: true, quickEntries, menuVisibility, mobileMenu });
   } catch (e) {
     console.error("[user/preferences PUT] Error:", e);
     return NextResponse.json({ success: false, error: { message: "保存失败" } }, { status: 500 });

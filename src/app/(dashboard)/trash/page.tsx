@@ -3,6 +3,8 @@
 
 "use client";
 
+import { DocumentSummary } from "@/components/ui/DocumentSummary";
+
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useAuthStore } from "@/stores/auth.store";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -381,6 +383,7 @@ export default function TrashPage() {
                           style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis", wordBreak: "break-word" }}>
                           {doc.title}
                         </span>
+                        <DocumentSummary title={doc.title} content={doc.content} />
                       </td>
                       <td className="px-2 py-3 hidden sm:table-cell">
                         <span className="inline-block px-2 py-0.5 text-[10px] font-medium rounded-full"

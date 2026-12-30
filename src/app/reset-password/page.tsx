@@ -3,15 +3,14 @@
 
 "use client";
 
-import { BrandMark } from "@/components/layout/BrandMark";
+import { AuthPage, AuthSubmit, PasswordField } from "@/components/layout/AuthPage";
 
 import { useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Lock, CheckCircle, AlertCircle } from "@/components/ui/icons";
+
 
 function ResetContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") || "";
 
@@ -45,77 +44,39 @@ function ResetContent() {
     }
   };
 
-  if (success) {
-    return (
-      <div className="ink-auth min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-gray-200 p-8 text-center">
-          <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">密码已重置</h2>
-          <p className="text-sm text-gray-500 mb-6">请用新密码登录</p>
-          <Link href="/login"
-            className="inline-block w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors text-center">
-            去登录
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
+  const title = success ? "密码已重置" : token ? "设置新密码" : "重置链接无效";
   return (
-    <div className="ink-auth min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-sm">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
-          <div className="flex flex-col items-center mb-6">
-            <BrandMark size={54} />
-            <h2 className="text-lg font-semibold text-gray-900">设置新密码</h2>
-            <p className="text-sm text-gray-500 mt-0.5">请输入新密码</p>
-          </div>
-
-          {!token && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" /> 重置链接无效或已过期
-            </div>
+    <AuthPage title={title}>
+      {success ? (
+        <>
+          <p role="status">密码已更新，请使用新密码登录。</p>
+          <Link className="auth-primary" href="/login">去登录</Link>
+        </>
+      ) : (
+        <>
+          {token ? (
+            <>
+              <p>请设置至少 6 位的新密码，并再次输入以确认。</p>
+              {error && <p role="alert">{error}</p>}
+              <form onSubmit={handleSubmit}>
+                <PasswordField id="new-password" label="新密码" value={password} onChange={setPassword} />
+                <PasswordField id="confirm" label="确认密码" value={confirm} onChange={setConfirm} />
+                <AuthSubmit disabled={loading}>{loading ? "重置中…" : "重置密码"}</AuthSubmit>
+              </form>
+            </>
+          ) : (
+            <>
+              <p>当前地址缺少重置凭证。请打开邮件中的完整链接，或重新申请一封邮件。</p>
+              <Link className="auth-primary" href="/login?tab=forgot">重新获取链接</Link>
+            </>
           )}
-
-          {error && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600">{error}</div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                <Lock className="w-3.5 h-3.5 inline mr-1" />新密码
-              </label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                placeholder="至少 6 位" required minLength={6} />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                <Lock className="w-3.5 h-3.5 inline mr-1" />确认密码
-              </label>
-              <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                placeholder="再次输入密码" required minLength={6} />
-            </div>
-            <button type="submit" disabled={loading || !token} className="w-full py-2.5 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white text-sm font-medium rounded-lg transition-colors">
-              {loading ? "重置中..." : "重置密码"}
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
+          <div className="auth-switch"><Link href="/login">返回登录</Link></div>
+        </>
+      )}
+    </AuthPage>
   );
 }
 
 export default function ResetPasswordPage() {
-  return (
-    <Suspense fallback={
-      <div className="ink-auth min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-gray-500">加载中...</div>
-      </div>
-    }>
-      <ResetContent />
-    </Suspense>
-  );
+  return <Suspense fallback={<div className="auth-wait">加载中…</div>}><ResetContent /></Suspense>;
 }

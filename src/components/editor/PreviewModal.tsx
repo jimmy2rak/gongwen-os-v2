@@ -16,6 +16,7 @@ import { QuoteSelectionBubble } from "@/components/quotations/QuoteSelectionBubb
 import type { Quote } from "@/lib/quotations/types";
 
 interface PreviewModalProps {
+  fullscreenToolbar?: React.ReactNode;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -36,14 +37,14 @@ interface PreviewModalProps {
 }
 
 export function PreviewModal({
-  open, onClose, title, content, docMode = "simple", meta, docId,
+  fullscreenToolbar, open, onClose, title, content, docMode = "simple", meta, docId,
   sourceType = "document", locateText,
   onFullEdit, hasUnsavedChanges, onSaveCurrent,
 }: PreviewModalProps) {
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [activeQuote, setActiveQuote] = useState<{ q: Quote; rect: DOMRect } | null>(null);
-  const { quotes, deleteQuote } = useQuotations(docId ?? undefined);
+  const { quotes, deleteQuote, load } = useQuotations(docId ?? undefined);
 
   // 关闭弹窗时重置保存对话框状态
   useEffect(() => { if (!open) setShowSaveDialog(false); }, [open]);
@@ -51,11 +52,12 @@ export function PreviewModal({
   // 注入金句高亮 / 定位闪烁
   useEffect(() => {
     if (!open || !contentRef.current) return;
-    applyQuoteHighlights(contentRef.current, quotes, (q, rect) => setActiveQuote({ q, rect }));
+    const matches = sourceType === "hotspot" ? quotes.filter(q => q.sourceType === sourceType) : quotes;
+    applyQuoteHighlights(contentRef.current, matches, (q, rect) => setActiveQuote({ q, rect }));
     if (locateText) {
       requestAnimationFrame(() => locateAndFlash(contentRef.current!, locateText));
     }
-  }, [open, quotes, content, locateText]);
+  }, [open, quotes, content, locateText, sourceType]);
 
   if (!open) return null;
 
@@ -97,12 +99,15 @@ export function PreviewModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
+      <div className={fullscreenToolbar ? "ink-reader fixed inset-0 z-[80] flex" : "fixed inset-0 z-50 flex items-center justify-center bg-black/40"} onClick={onClose}>
         <div
-          className="bg-white rounded-2xl shadow-2xl w-[90vw] max-w-[900px] h-[85vh] flex flex-col overflow-hidden"
+          className={fullscreenToolbar ? "flex flex-col w-full min-w-0 overflow-hidden" : "bg-white rounded-2xl shadow-2xl w-[90vw] max-w-[900px] h-[85vh] flex flex-col overflow-hidden"}
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
           onClick={(e) => e.stopPropagation()}
         >
-          {/* 顶栏 */}
+          {fullscreenToolbar ?? (
           <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 flex-shrink-0">
             <h2 className="text-sm font-medium text-gray-800 truncate max-w-[400px]">{title}</h2>
             <div className="flex items-center gap-1">
@@ -140,6 +145,8 @@ export function PreviewModal({
             </div>
           </div>
 
+          )}
+
           {/* 内容区 — 复用编辑器样式 */}
           <div className="ink-paper flex-1 overflow-auto md:p-8 bg-gray-100">
             <div className={`doc-mode-${docMode}`}>
@@ -162,7 +169,7 @@ export function PreviewModal({
       </div>
 
       {/* 选中文字 → 添加金句 气泡（仅文章容器内） */}
-      <QuoteSelectionBubble />
+      <QuoteSelectionBubble onAdded={load} />
 
       {/* 点击金句 → 删除气泡 */}
       {activeQuote && (
